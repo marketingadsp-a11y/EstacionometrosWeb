@@ -2,6 +2,7 @@ import React from 'react';
 import { Folder } from 'lucide-react';
 import { CmsState, DocLink, PageId } from '../types/cms';
 import { CustomSectionsRenderer } from './CustomSectionsRenderer';
+import { InteractiveMeterCanvas } from './InteractiveMeterCanvas';
 
 interface HomeViewProps {
   state: CmsState;
@@ -41,6 +42,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
           className="absolute inset-0 bg-black/30"
         />
 
+        {/* Zona de animación en portada: al pasar el mouse se forma un parquímetro giratorio de puntos e iconos E / P */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+        >
+          <InteractiveMeterCanvas mode="hero-overlay" />
+        </div>
+
         <div className="relative z-10 mx-auto max-w-4xl px-6 text-center text-white">
           <h1 className="font-display-cms text-4xl font-semibold tracking-tight text-white drop-shadow-md sm:text-6xl">
             Estacionómetros Zapotlán
@@ -73,11 +82,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* =====================================================================
-          2. BIENVENIDOS AL OPD (MISIÓN Y VISIÓN ESENCIALES)
+          2. BIENVENIDOS AL OPD (MISIÓN Y VISIÓN INTACTAS + PARQUÍMETRO DE PUNTOS E ICONOS)
          ===================================================================== */}
       <section className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Columna Izquierda: Bienvenida, Misión y Visión */}
+          {/* Columna Izquierda: Bienvenida, Misión y Visión (Intactas) */}
           <div className="lg:col-span-7">
             <p className="text-xl font-normal text-slate-800 sm:text-2xl dark:text-slate-200">
               Bienvenidos al OPD
@@ -103,23 +112,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          {/* Columna Derecha: Imagen / Tarjeta Institucional (661x411 proporción limpia) */}
+          {/* Columna Derecha: Parquímetro Interactivo de Puntos e Iconos */}
           <div className="lg:col-span-5">
-            <div className="relative aspect-[661/411] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <img
-                src="/official/servicio-parquimetro.jpeg"
-                alt="Servicio de Parquímetros en Zapotlán el Grande"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-              <div className="absolute right-5 bottom-5 left-5 text-white">
-                <p className="text-xs font-semibold tracking-wider text-orange-300 uppercase">
-                  Asistencia Social · Zapotlán el Grande
-                </p>
-                <p className="mt-1 text-sm font-medium leading-snug text-white/95">
-                  El 70% del ingreso neto se destina a Instituciones de Asistencia Social y el 30% al H. Ayuntamiento para programas asistenciales.
-                </p>
-              </div>
+            <div className="relative aspect-[661/460] w-full overflow-hidden rounded-2xl border border-slate-200 bg-[#070E1A] shadow-lg dark:border-slate-800">
+              <InteractiveMeterCanvas mode="card-sculpture" />
             </div>
           </div>
         </div>
