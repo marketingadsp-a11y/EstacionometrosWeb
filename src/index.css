@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --cms-primary: #14532d;
+  --cms-primary-hover: #166534;
+  --cms-accent: #9a3412;
+  --cms-bg: #fbf9f5;
+  --cms-surface: #ffffff;
+  --cms-font-display: 'Fraunces', Georgia, serif;
+  --cms-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --cms-font-mono: 'JetBrains Mono', monospace;
+  --cms-radius: 0.5rem;
+}
+
+.dark {
+  --cms-bg: #0c0a09;
+  --cms-surface: #1c1917;
+}
+
+body {
+  font-family: var(--cms-font-body);
+  background-color: var(--cms-bg);
+}
+
+.font-display-cms {
+  font-family: var(--cms-font-display);
+}
+
+.font-body-cms {
+  font-family: var(--cms-font-body);
+}
+
+.font-mono-cms {
+  font-family: var(--cms-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

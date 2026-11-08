@@ -1,0 +1,12 @@
+{
+  "projectId": "estacionometros-web",
+  "appId": "1:284206769248:web:3c1e00b7e0a048110acf05",
+  "apiKey": "AIzaSyCJg2A24t0gqmYOZouKynYrv1s0aYixl40",
+  "authDomain": "estacionometros-web.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-opdestacionmetro-e7e85931-ffc2-48d6-ad33-1011c437a879",
+  "storageBucket": "estacionometros-web.firebasestorage.app",
+  "messagingSenderId": "284206769248",
+  "measurementId": "",
+  "oAuthClientId": "284206769248-a6ndl830acvccofnn410k7ijt7pt3tf0.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}

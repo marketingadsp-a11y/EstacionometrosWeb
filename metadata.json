@@ -1,0 +1,6 @@
+{
+  "name": "OPD Estacionómetros Zapotlán — Portal de Transparencia y CMS",
+  "description": "Portal oficial de transparencia, servicios de parquímetros, asistencia social y sistema de gestión de contenidos (CMS) del OPD Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

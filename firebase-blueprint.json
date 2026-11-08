@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "PortalConfig": {
+      "title": "PortalConfig",
+      "description": "Main configuration, content, services, tariffs, 26 rubros, Articulo 8 transparency fractions, and theme settings for OPD Estacionometros Zapotlan.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "CMS schema version identifier.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator who last saved the configuration.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "Optional display email of the administrator who last saved the configuration.",
+          "maxLength": 256
+        },
+        "institution": {
+          "type": "object",
+          "description": "Institutional identity, mission, vision, video URL, and transparency platform URLs."
+        },
+        "contact": {
+          "type": "object",
+          "description": "Official contact details, office hours, and bank payment references."
+        },
+        "theme": {
+          "type": "object",
+          "description": "Visual theme colors, typography, and layout configuration."
+        },
+        "services": {
+          "type": "object",
+          "description": "Parking meter tariffs, permit plans, infraction keys I-VII, and the 26 documentary rubros."
+        },
+        "transparency": {
+          "type": "object",
+          "description": "Articulo 8 fractions I-XIV, Comite de Transparencia, and privacy notices."
+        },
+        "supportGallery": {
+          "type": "object",
+          "description": "Social support photographic albums and beneficiary institutions."
+        },
+        "customSections": {
+          "type": "array",
+          "description": "Custom dynamic sections added by the administrator (bounded to 50 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the configuration document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the configuration document was last updated."
+        }
+      },
+      "required": [
+        "version",
+        "updatedByUid",
+        "institution",
+        "contact",
+        "theme",
+        "services",
+        "transparency",
+        "supportGallery",
+        "customSections",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned role (must be 'admin').",
+          "enum": ["admin"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of role creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last role update."
+        }
+      },
+      "required": ["uid", "role", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/portal_config/{configId}": {
+      "schema": { "$ref": "#/entities/PortalConfig" },
+      "description": "Stores the live CMS state for the OPD Estacionometros Zapotlan portal under document ID 'main'."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Stores authorized administrator UIDs allowed to modify the portal configuration."
+    }
+  }
+}
