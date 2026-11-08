@@ -4,7 +4,6 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -28,7 +27,8 @@ import { ServiciosView } from './components/ServiciosView';
 import { TransparenciaView } from './components/TransparenciaView';
 import { INITIAL_CMS_STATE } from './data/initialCmsData';
 import {
-  auth,
+  AdminSession,
+  getActiveAdminSession,
   savePortalConfigToFirestore,
   subscribeToPortalConfig,
 } from './firebase';
@@ -36,10 +36,11 @@ import { CmsState, DocLink, PageId } from './types/cms';
 import {
   getThemeCssVariables,
   globalPortalSearch,
+  mergeFraccionesPreservingUserDocs,
   resolveDocumentUrl,
 } from './utils/cmsLogic';
 
-const STORAGE_KEY = 'opd_estacionometros_zapotlan_cms_v3';
+const STORAGE_KEY = 'opd_estacionometros_zapotlan_cms_v5';
 
 export function getPageFromPathname(pathname: string): PageId {
   const clean = pathname.toLowerCase().replace(/\/+$/, '');
@@ -77,6 +78,19 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.institution && parsed.services && parsed.transparency) {
+          if (!parsed.version || parsed.version < INITIAL_CMS_STATE.version) {
+            return {
+              ...parsed,
+              version: INITIAL_CMS_STATE.version,
+              transparency: {
+                ...parsed.transparency,
+                fracciones: mergeFraccionesPreservingUserDocs(
+                  parsed.transparency.fracciones || [],
+                  INITIAL_CMS_STATE.transparency.fracciones
+                ),
+              },
+            };
+          }
           return parsed;
         }
       }
@@ -92,10 +106,12 @@ export default function App() {
   const [pageAnchor, setPageAnchor] = useState<string | undefined>(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Firebase Auth & Cloud Sync state (estacionometros-web)
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  // Admin Session & Cloud Sync state (estacionometros-web)
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(() =>
+    getActiveAdminSession()
+  );
   const [lastCloudSync, setLastCloudSync] = useState<{
-    updatedByEmail?: string;
+    updatedByUsername?: string;
     updatedAt?: string;
   } | null>(null);
   const isApplyingRemoteRef = useRef(false);
@@ -112,20 +128,26 @@ export default function App() {
   // Admin initial tab when navigating inside /admin
   const [adminInitialTab, setAdminInitialTab] = useState<string>('diseno');
 
-  // Listen to Firebase Auth state
-  useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-    });
-    return () => unsubscribeAuth();
-  }, []);
-
   // Subscribe to real-time Firestore configuration (/portal_config/main in estacionometros-web)
   useEffect(() => {
     const unsubscribeFirestore = subscribeToPortalConfig(
       (remoteState, meta) => {
         isApplyingRemoteRef.current = true;
-        setCmsState(remoteState);
+        const upgradedState: CmsState =
+          !remoteState.version || remoteState.version < INITIAL_CMS_STATE.version
+            ? {
+                ...remoteState,
+                version: INITIAL_CMS_STATE.version,
+                transparency: {
+                  ...remoteState.transparency,
+                  fracciones: mergeFraccionesPreservingUserDocs(
+                    remoteState.transparency?.fracciones || [],
+                    INITIAL_CMS_STATE.transparency.fracciones
+                  ),
+                },
+              }
+            : remoteState;
+        setCmsState(upgradedState);
         if (meta) {
           setLastCloudSync(meta);
         }
@@ -204,11 +226,11 @@ export default function App() {
   const handleUpdateCmsState = (updater: (prev: CmsState) => CmsState) => {
     setCmsState((prev) => {
       const next = updater(prev);
-      if (currentUser && !isApplyingRemoteRef.current) {
-        savePortalConfigToFirestore(next)
+      if (adminSession && !isApplyingRemoteRef.current) {
+        savePortalConfigToFirestore(next, adminSession.username)
           .then(() => {
             setLastCloudSync({
-              updatedByEmail: currentUser.email || undefined,
+              updatedByUsername: adminSession.username,
               updatedAt: new Date().toLocaleString('es-MX'),
             });
           })
@@ -227,11 +249,11 @@ export default function App() {
     } catch {
       // ignore
     }
-    if (currentUser) {
-      savePortalConfigToFirestore(INITIAL_CMS_STATE)
+    if (adminSession) {
+      savePortalConfigToFirestore(INITIAL_CMS_STATE, adminSession.username)
         .then(() =>
           setLastCloudSync({
-            updatedByEmail: currentUser.email || undefined,
+            updatedByUsername: adminSession.username,
             updatedAt: new Date().toLocaleString('es-MX'),
           })
         )
@@ -254,7 +276,8 @@ export default function App() {
       className="min-h-screen flex flex-col text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100"
       style={{ backgroundColor: cmsState.theme.darkMode ? '#090d16' : cmsState.theme.canvasBg }}
     >
-      {/* Top Bar matching the clean white navigation header in user screenshots (NO public admin buttons) */}
+      {/* Top Bar matching the clean white navigation header in user screenshots (hidden on /admin) */}
+      {currentPage !== 'admin' && (
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5">
           {/* Left: Official Logo */}
@@ -445,7 +468,7 @@ export default function App() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-700"
                         >
-                          <span>Abrir {res.docFormat || 'PDF'}</span>
+                          <span>Abrir</span>
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       )}
@@ -455,11 +478,12 @@ export default function App() {
               </div>
             </div>
           </div>
-        )}
+      )}
       </header>
+      )}
 
       {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
+      {currentPage !== 'admin' && mobileMenuOpen && (
         <div className="border-b border-slate-200 bg-white px-6 py-4 lg:hidden dark:border-slate-800 dark:bg-slate-900">
           <nav className="flex flex-col space-y-2 text-sm font-medium">
             {navItems.map((item) => (
@@ -541,7 +565,8 @@ export default function App() {
             isOpen={true}
             initialTab={adminInitialTab}
             state={cmsState}
-            currentUser={currentUser}
+            adminSession={adminSession}
+            onAdminSessionChange={setAdminSession}
             lastCloudSync={lastCloudSync}
             onUpdateState={handleUpdateCmsState}
             onResetFactory={handleResetFactory}

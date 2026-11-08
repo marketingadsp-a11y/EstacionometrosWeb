@@ -8,6 +8,7 @@ import {
   filterServiceRubros,
   getTransparencyStats,
   globalPortalSearch,
+  mergeFraccionesPreservingUserDocs,
   resolveDocumentUrl,
 } from './cmsLogic';
 
@@ -99,4 +100,61 @@ test('globalPortalSearch finds documents and services across Rubros, Articulo 8,
   const cheques = globalPortalSearch(INITIAL_CMS_STATE, 'Pólizas de cheques');
   assert.ok(cheques.some((item) => item.category === 'ARTICULO_8'));
 });
+
+test('Article 8 Fracciones IV, V, and VI contain all individual statutory incisos, full descriptions, and preserved links', () => {
+  const fracIV = INITIAL_CMS_STATE.transparency.fracciones.find((f) => f.roman === 'IV');
+  assert.ok(fracIV);
+  assert.equal(fracIV.incisos.length, 9); // a) through i)
+
+  const fracV = INITIAL_CMS_STATE.transparency.fracciones.find((f) => f.roman === 'V');
+  assert.ok(fracV);
+  assert.equal(fracV.incisos.length, 27); // a) through z) including j), J), and ñ)
+
+  const totalFracVDocs = fracV.incisos.reduce((sum, inc) => sum + inc.documents.length, 0);
+  assert.equal(totalFracVDocs, 16);
+
+  const incisoL = fracV.incisos.find((inc) => inc.letter === 'l)');
+  assert.ok(incisoL?.responseText?.includes('18.- Además de los señalado en los numerales anteriores'));
+  assert.ok(incisoL?.responseText?.includes('APOYOS ECONOMICOS O EN ESPECIE OTORGADOS A PERSONAS FISICAS'));
+  assert.equal(incisoL?.documents.length, 1);
+
+  const incisoO = fracV.incisos.find((inc) => inc.letter === 'o)');
+  assert.ok(incisoO?.responseText?.includes('11.- El finiquito;'));
+
+  const incisoP = fracV.incisos.find((inc) => inc.letter === 'p)');
+  assert.ok(incisoP?.responseText?.includes('14.- El finiquito;'));
+
+  const fracVI = INITIAL_CMS_STATE.transparency.fracciones.find((f) => f.roman === 'VI');
+  assert.ok(fracVI);
+  assert.equal(fracVI.incisos.length, 14); // a) through n)
+});
+
+test('mergeFraccionesPreservingUserDocs preserves user-added documents in Fraccion V Inciso a) while keeping all 27 statutory incisos', () => {
+  const remoteFracciones = JSON.parse(JSON.stringify(INITIAL_CMS_STATE.transparency.fracciones));
+  const remoteFracV = remoteFracciones.find((f: { roman: string }) => f.roman === 'V');
+  const remoteIncA = remoteFracV.incisos.find((inc: { id: string }) => inc.id === 'f5-a');
+  remoteIncA.documents.push({
+    id: 'doc-1762580000000',
+    title: 'Partidas Presupuesto Prueba Usuario 2026',
+    url: 'https://gobiernos.info/index.php/s/prueba-inciso-a',
+    year: '2026',
+    format: 'PDF',
+  });
+
+  const merged = mergeFraccionesPreservingUserDocs(
+    remoteFracciones,
+    INITIAL_CMS_STATE.transparency.fracciones
+  );
+  const mergedFracV = merged.find((f) => f.roman === 'V');
+  assert.ok(mergedFracV);
+  assert.equal(mergedFracV.incisos.length, 27);
+
+  const mergedIncA = mergedFracV.incisos.find((inc) => inc.id === 'f5-a');
+  assert.ok(mergedIncA);
+  assert.equal(mergedIncA.documents.length, 1);
+  assert.equal(mergedIncA.documents[0].title, 'Partidas Presupuesto Prueba Usuario 2026');
+  assert.ok(mergedIncA.responseText?.includes('Este inciso no aplica'));
+});
+
+
 

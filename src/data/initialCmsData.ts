@@ -1,7 +1,7 @@
 import { CmsState } from '../types/cms';
 
 export const INITIAL_CMS_STATE: CmsState = {
-  version: '2026.10.1',
+  version: '2026.11.0',
   institution: {
     shortName: 'OPD Estacionómetros Zapotlán',
     fullName: 'Organismo Público Descentralizado Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco',
@@ -638,7 +638,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       {
         id: 'frac-1',
         roman: 'I',
-        title: 'La necesaria para el ejercicio del derecho a la información pública',
+        title: 'La necesaria para el ejercicio del derecho a la información pública, que comprende:',
         summary: 'Leyes generales y estatales, reglamentos internos, lineamientos del ITEI y del Sistema Nacional de Transparencia, Comité y Unidad de Transparencia.',
         incisos: [
           {
@@ -749,7 +749,7 @@ export const INITIAL_CMS_STATE: CmsState = {
             documents: [
               {
                 id: 'f1-f-1',
-                title: 'Criterios para que los Sujetos Obligados Garanticen Condiciones de Accesibilidad a Grupos Vulnerables',
+                title: 'Criterios para que los Sujetos Obligados Garanticen Condiciones de Accesibilidad que Permitan el Ejercicio de los Derechos Humanos de Acceso a la Información y Protección de Datos Personales a Grupos Vulnerables',
                 url: 'http://ciudadguzman.gob.mx/Documentos/Paginas/fa6b1dd3-86a7-45bb-89c8-64f056b569f9/criter~1.pdf',
                 format: 'PDF',
                 secondaryUrl: 'http://ciudadguzman.gob.mx/Documentos/Paginas/fa6b1dd3-86a7-45bb-89c8-64f056b569f9/criter~1.doc',
@@ -924,7 +924,7 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f1-g',
             letter: 'g)',
-            title: 'Las actas y resoluciones del Comité de Transparencia.',
+            title: 'Las actas y resoluciones del comité de transparencia.',
             responseText: 'Consulta el apartado del Comité de Transparencia 2021–2024 y sus actas de sesión ordinaria.',
             documents: [
               {
@@ -948,13 +948,19 @@ export const INITIAL_CMS_STATE: CmsState = {
             letter: 'h)',
             title: 'Dirección electrónica donde podrán recibirse las solicitudes de acceso a la información.',
             responseText:
-              'Solicitudes de información: estacionometroszapotlan@hotmail.com y Plataforma Nacional de Transparencia (www.plataformadetransparencia.org.mx). Acuerdo del Pleno del ITEI respecto del decreto n. 25653/LX/15.',
+              'Solicitudes de información:\nestacionometroszapotlan@hotmail.com\nwww.plataformadetransparencia.org.mx\n\nAcuerdo del pleno del instituto de transparencia, información pública y protección de datos personales del estado de Jalisco, mediante el cual se expide las bases de interpretación, implementación y recomendaciones respecto del decreto n. 25653/LX/15.',
             documents: [
               {
                 id: 'f1-h-1',
-                title: 'Plataforma Nacional de Transparencia (PNT)',
+                title: 'Plataforma Nacional de Transparencia (www.plataformadetransparencia.org.mx)',
                 url: 'https://www.plataformadetransparencia.org.mx/',
                 format: 'ENLACE',
+              },
+              {
+                id: 'f1-h-2',
+                title: 'Ley General de Transparencia y Acceso a la Información Pública (estacionometroszapotlan@hotmail.com)',
+                url: '/images/transparencia/24.-TRANSPARENCIA/Ley%20General%20de%20Transparencia%20y%20Acceso%20a%20la%20Informacion%20Publica.pdf',
+                format: 'PDF',
               },
             ],
           },
@@ -963,15 +969,14 @@ export const INITIAL_CMS_STATE: CmsState = {
             letter: 'i)',
             title: 'La denominación, domicilio, teléfono, faxes, dirección electrónica y correo electrónico del sujeto obligado.',
             responseText:
-              'DENOMINACIÓN: OPD Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco. · DIRECCIÓN: Ramón Corona N. 32 Portal Sandoval Col. Centro, Ciudad Guzmán, Municipio de Zapotlán el Grande, Jalisco. · TELÉFONO: 341 412 6145 · CORREO ELECTRÓNICO: estacionometroszapotlan@hotmail.com',
+              'DENOMINACIÓN\nOPD Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco.\n\nDIRECCIÓN\nRamón Corona N. 32 Portal Sandoval Col. Centro Ciudad Guzmán Municipio de Zapotlán el Grande Jalisco.\n\nTELÉFONO.- 3414126145\nDIRECCIÓN ELECTRÓNICA.- www.estacionometroszapotlan.com\nCORREO ELECTRÓNICO.- estacionometroszapotlan@hotmail.com',
             documents: [],
           },
           {
             id: 'f1-j',
             letter: 'j)',
-            title: 'El directorio de todos los servidores públicos del sujeto obligado.',
-            responseText:
-              'El directorio incluye nombre, cargo o nombramiento asignado, nivel del puesto en la estructura orgánica, fecha de alta en el cargo, número telefónico, domicilio oficial y correo electrónico.',
+            title:
+              'El directorio de todos los servidores públicos del sujeto obligado, a partir del nivel de jefe de departamento o su equivalente, o de menos nivel, cuando se brinde atención al público; manejen o apliquen recursos públicos; realicen actos de autoridad o presten servicios profesionales bajo el régimen de confianza u honorarios y personal de base. El directorio deberá incluir al menos, el nombre cargo o nombramiento asignado, nivel del puesto en la estructura orgánica, fecha de alta en el cargo, número telefónico, domicilio para recibir correspondencia y dirección de correo electrónico oficiales;',
             documents: [
               {
                 id: 'f1-j-1',
@@ -984,7 +989,7 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f1-k',
             letter: 'k)',
-            title: 'Nombre del encargado y de los integrantes, teléfono, fax y correo electrónico del Comité de Transparencia.',
+            title: 'Nombre del encargado y de los integrantes, teléfono, fax y correo electrónico del comité de transparencia.',
             responseText:
               'Presidente del Comité: Lic. Santos Alejandro Jiménez Cuevas (Director del OPD Estacionómetros) · Encargada de la Unidad de Transparencia: C.P. Fabiola Aguilar Esparza · Integrante: Lcda. Emilia Ignacio Márquez · Teléfono: 341 412 6145 · Correo: estacionometroszapotlan@hotmail.com',
             documents: [],
@@ -992,9 +997,9 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f1-l',
             letter: 'l)',
-            title: 'El nombre del encargado, teléfono, fax y correo electrónico de la Unidad de Transparencia.',
+            title: 'El nombre del encargado, teléfono, fax y correo electrónico de la unidad.',
             responseText:
-              'NOMBRE: Lic. Santos Alejandro Jiménez Cuevas · UBICACIÓN: Ramón Corona N. 32, Ciudad Guzmán, Jalisco · TELÉFONO: 341 412 6145 · HORARIO DE ATENCIÓN: Lunes a Viernes de 8:30 a 15:00 hrs. · CORREO ELECTRÓNICO: estacionometroszapotlan@hotmail.com',
+              'NOMBRE: Lic. Santos Alejandro Jiménez Cuevas\nUBICACIÓN: Ramón Corona N. 32 Ciudad Guzmán, Jalisco.\nTELÉFONO.- 3414126145\nHORARIO DE ATENCIÓN: Lunes a Viernes de 8:30 a 15:00 hrs.\nCORREO ELECTRÓNICO: estacionometroszapotlan@hotmail.com',
             documents: [],
           },
           {
@@ -1004,13 +1009,13 @@ export const INITIAL_CMS_STATE: CmsState = {
             documents: [
               {
                 id: 'f1-m-1',
-                title: 'Manual de Solicitud de Información del Sujeto Obligado',
+                title: 'Manual de solicitud de Información.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Manual%20de%20Solicitud%20de%20Informaci%C3%B3n%20del%20Sujeto%20Obligado%20Ayuntamiento%20%20de%20%20Zapotl%C3%A1n%20el%20Grande.pdf',
                 format: 'PDF',
               },
               {
                 id: 'f1-m-2',
-                title: 'Formato de Solicitud de Información',
+                title: 'Formato de solicitud de información.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Formato%20de%20solicitud%20de%20Informaci%C3%B3n.pdf',
                 format: 'PDF',
               },
@@ -1021,13 +1026,13 @@ export const INITIAL_CMS_STATE: CmsState = {
             letter: 'n)',
             title: 'Índice de los expedientes clasificados como reservados, por área responsable de la información y tema.',
             responseText:
-              'El Organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco, no cuenta con expedientes clasificados como reservados, toda vez que no se ha realizado ninguna petición ante el Comité de Transparencia para clasificar información.',
+              'El organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco, no cuenta con expedientes clasificados como reservados, toda vez que no se ha realizado ninguna petición ante el comité de transparencia para clasificar información.',
             documents: [],
           },
           {
             id: 'f1-nn',
             letter: 'ñ)',
-            title: 'La estadística de las solicitudes de información pública, precisando las procedentes, parcialmente procedentes e improcedentes; así como la estadística de visitas a sus sistemas de consulta electrónica.',
+            title: 'La estadística de las solicitudes de información pública, precisando las procedentes, parcialmente procedentes e improcedentes; así como la estadística de visitas a sus sistemas de consulta electrónica',
             documents: [
               {
                 id: 'f1-nn-1',
@@ -1042,23 +1047,23 @@ export const INITIAL_CMS_STATE: CmsState = {
       {
         id: 'frac-2',
         roman: 'II',
-        title: 'La información sobre el marco jurídico aplicable al y por el sujeto obligado',
+        title: 'La información sobre el marco jurídico aplicable al y por el sujeto obligado, que comprende:',
         summary: 'Constituciones federal y estatal, tratados internacionales, leyes generales y estatales, reglamentos municipales y decreto de creación.',
         incisos: [
           {
             id: 'f2-a',
             letter: 'a)',
-            title: 'Las disposiciones de las Constituciones Políticas Federal y Estatal.',
+            title: 'Las disposiciones de las constituciones políticas federal y estatal',
             documents: [
               {
                 id: 'f2-a-1',
-                title: 'Constitución Política de los Estados Unidos Mexicanos',
+                title: 'Constitución Política de los Estados Unidos Mexicanos.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Constituci%C3%B3n%20Politica%20de%20los%20Estados%20Unidos%20Mexicanos.pdf',
                 format: 'PDF',
               },
               {
                 id: 'f2-a-2',
-                title: 'Constitución Política del Estado de Jalisco',
+                title: 'Constitución Política del Estado de Jalisco.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Constituci%C3%B3n%20Politica%20del%20Estado%20de%20Jalisco.pdf',
                 format: 'PDF',
               },
@@ -1089,13 +1094,13 @@ export const INITIAL_CMS_STATE: CmsState = {
               },
               {
                 id: 'f2-b-4',
-                title: 'Convención Interamericana para la Eliminación de Discriminación contra Personas con Discapacidad',
+                title: 'Convención Interamericana para la Eliminación de Discriminación contra personas con Discapacidad',
                 url: '/images/transparencia/Art8/Tratados_y_Convenciones/J.4.pdf',
                 format: 'PDF',
               },
               {
                 id: 'f2-b-5',
-                title: 'Convención sobre los Derechos de las Personas con Discapacidad',
+                title: 'Convención Derechos Personas con Discapacidad',
                 url: '/images/transparencia/Art8/Tratados_y_Convenciones/crpd_SP.pdf',
                 format: 'PDF',
               },
@@ -1108,7 +1113,7 @@ export const INITIAL_CMS_STATE: CmsState = {
             documents: [
               {
                 id: 'f2-c-1',
-                title: 'Ley General de Contabilidad Gubernamental',
+                title: 'Ley General de Contabilidad Gubernamental.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Ley%20FED%20Gral%20de%20Contabilidad%20Gubernamental.doc',
                 format: 'WORD',
               },
@@ -1120,19 +1125,19 @@ export const INITIAL_CMS_STATE: CmsState = {
               },
               {
                 id: 'f2-c-3',
-                title: 'Ley de Transparencia y Acceso a la Información Pública del Estado de Jalisco y sus Municipios',
+                title: 'Ley de Transparencia y acceso a la información Pública del Estado de Jalisco y sus Municipios.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Ley%20de%20Transparencia%20y%20Acceso%20a%20la%20Informacion%20Publica%20del%20Estado%20de%20Jaliscoy%20sus%20Municipios.pdf',
                 format: 'PDF',
               },
               {
                 id: 'f2-c-4',
-                title: 'Ley de Responsabilidades de los Servidores Públicos del Estado de Jalisco',
+                title: 'Ley de Responsabilidades de los Servidores Públicos del Estado de Jalisco.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Ley%20de%20Responsabilidades%20de%20los%20Servidores%20P%C3%BAblicos%20del%20Estado%20de%20Jalisco.doc',
                 format: 'WORD',
               },
               {
                 id: 'f2-c-5',
-                title: 'Ley de Fiscalización Superior y Auditoría Pública del Estado de Jalisco y sus Municipios',
+                title: 'Ley de Fiscalización Superior y Auditoría Pública del Estado de Jalisco y sus Municipios.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Ley%20de%20Fiscalizaci%C3%B3n%20Superior%20y%20Auditor%C3%ADa%20P%C3%BAblica%20del%20Estado%20de%20Jalisco%20y%20sus%20Municipios.doc',
                 format: 'WORD',
               },
@@ -1145,13 +1150,13 @@ export const INITIAL_CMS_STATE: CmsState = {
             documents: [
               {
                 id: 'f2-d-1',
-                title: 'Reglamento de Transparencia y Acceso a la Información Pública del Municipio de Zapotlán el Grande, Jalisco',
+                title: 'Reglamento de Transparencia y acceso a la Información Pública del Municipio de Zapotlán el Grande, Jalisco.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/Reglamento%20de%20Transparencia%20y%20Acceso%20a%20la%20Informaci%C3%B3n%20P%C3%BAblica%20del%20Municipio%20de%20Zapotl%C3%A1n%20el%20Grande,%20Jalisco..pdf',
                 format: 'PDF',
               },
               {
                 id: 'f2-d-2',
-                title: 'Reglamento de Estacionómetros del Municipio de Zapotlán el Grande, Jalisco',
+                title: 'Reglamento de Estacionómetros del Municipio de Zapotlán el Grande Jalisco.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/REGLAMENTO%20DE%20ESTACIONOMETROS.pdf',
                 format: 'PDF',
               },
@@ -1168,18 +1173,18 @@ export const INITIAL_CMS_STATE: CmsState = {
             letter: 'e)',
             title: 'Los decretos, acuerdos, criterios, políticas, reglas de operación y demás normas jurídicas generales.',
             responseText:
-              'En el presente apartado encontrará información relacionada al marco jurídico en el que se basa el OPD de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco, para el desarrollo de sus funciones.',
+              'En el presente apartado encontrará información relacionada al marco jurídico en el que se basa el OPD de Administración de Estacionómetros para la Asistencia del Municipio de Zapotlán el Grande Jalisco., para el desarrollo de sus funciones; no hay ningún otro acuerdo o norma jurídica aplicable al organismo de las que se enlista a continuación.',
             documents: [
               {
                 id: 'f2-e-1',
-                title: 'Ordenamiento para la Creación del OPD Administración de Estacionómetros (05 de Julio 2002)',
+                title: 'Ordenamiento para la Creación del Organismo Público Descentralizado denominado Administración de Estacionómetros para la Asistencia social del Municipio de Zapotlán el Grande Jalisco. De fecha 05 de Julio 2002.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/ORDENAMIENTO%20DE%20LA%20CREACION%20DEL%20ORGANISMO%20PUBLICO%20DESCENTRALIZO.pdf',
                 year: '2002',
                 format: 'PDF',
               },
               {
                 id: 'f2-e-2',
-                title: 'Decreto de Reforma al Ordenamiento de Creación del OPD (09 de Noviembre 2007)',
+                title: 'Decreto de Creación denominado Reforma al ordenamiento para la creación del organismo público descentralizado denominado Administración de Estacionómetros para la Asistencia social del Municipio de Zapotlán el Grande Jalisco. De fecha 9 de noviembre del 2007.',
                 url: '/images/transparencia/24.-TRANSPARENCIA/ORDENAMIENTO%20JURIDICO%20DE%20ESTACIONOMETROS.pdf',
                 year: '2007',
                 format: 'PDF',
@@ -1191,13 +1196,13 @@ export const INITIAL_CMS_STATE: CmsState = {
       {
         id: 'frac-3',
         roman: 'III',
-        title: 'La información sobre la planeación del desarrollo, aplicable al y por el sujeto obligado',
+        title: 'La información sobre la planeación del desarrollo, aplicable al y por el sujeto obligado, que comprende:',
         summary: 'Planes Nacional y Estatal de Desarrollo y fundamentación de competencia municipal del OPD.',
         incisos: [
           {
             id: 'f3-a',
             letter: 'a)',
-            title: 'Los apartados del Plan Nacional de Desarrollo que sirven de marco general a la planeación.',
+            title: 'Los apartados del plan nacional del desarrollo que sirve del marco general a la planeación de las áreas relativas a las funciones del sujeto obligado.',
             documents: [
               {
                 id: 'f3-a-1',
@@ -1210,17 +1215,17 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f3-b',
             letter: 'b)',
-            title: 'Los apartados de los programas federales.',
+            title: 'Los apartados de los programas federales',
             responseText:
-              'Dadas las características de este organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande, Jalisco, siendo su objetivo prestar y administrar el servicio público de Estacionómetros del Municipio y garantizar el manejo adecuado de los recursos provenientes de la prestación del servicio; de conformidad con su decreto de creación de fecha 9 de noviembre 2007.',
+              'Dadas a las características de este organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco., siendo su objetivo el prestar y administrar el servicio público de Estacionómetros del Municipio y garantizar el manejo adecuado de los recursos provenientes de la prestación del servicio de Estacionómetros; por lo tanto no tiene relación alguna con cuestiones de programas federales ya que su campo de acción del propio organismo es prestar el servicio de Estacionómetros en el Municipio.\n\nLo anterior de conformidad con su decreto de creación de fecha 9 de noviembre 2007.',
             documents: [],
           },
           {
             id: 'f3-c',
             letter: 'c)',
-            title: 'Los apartados del Plan Estatal de Desarrollo.',
+            title: 'Los apartados del plan estatal de desarrollo',
             responseText:
-              'Nota: el Plan Estatal de Desarrollo es un documento estatal con vigencia del 2013 al 2033, elaborado y ejecutado por el Gobierno del Estado de Jalisco.',
+              'En este apartado se presenta el plan estatal de desarrollo aplicable por al organismo. Nota: el plan estatal de desarrollo es un documento estatal con vigencia del 2013 al 2033, elaborado y ejecutado por el Gobierno del Estado de Jalisco.',
             documents: [
               {
                 id: 'f3-c-1',
@@ -1233,9 +1238,9 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f3-d',
             letter: 'd)',
-            title: 'Los programas estatales.',
+            title: 'Los programas estatales',
             responseText:
-              'No aplicable. Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande, Jalisco, cuyo campo de acción es prestar el servicio de Estacionómetros en el Municipio conforme al decreto del 9 de noviembre de 2007.',
+              'Dadas a las características de este organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco., siendo su objetivo el prestar y administrar el servicio público de Estacionómetros del Municipio y garantizar el manejo adecuado de los recursos provenientes de la prestación del servicio de Estacionómetros; por lo tanto no tiene relación alguna con cuestiones de programas Estatales ya que su campo de acción del propio Organismo es prestar el servicio de Estacionómetros en el Municipio.\n\nLo anterior de conformidad con su decreto de creación de fecha 9 de noviembre 2007.',
             documents: [],
           },
           {
@@ -1243,15 +1248,15 @@ export const INITIAL_CMS_STATE: CmsState = {
             letter: 'e)',
             title: 'Los programas regionales.',
             responseText:
-              'No aplicable. Su campo de acción es prestar el servicio de Estacionómetros en el Municipio conforme al decreto de creación del 9 de noviembre de 2007.',
+              'Dadas a las características de este organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco., siendo su objetivo el prestar y administrar el servicio público de Estacionómetros del Municipio y garantizar el manejo adecuado de los recursos provenientes de la prestación del servicio de Estacionómetros; por lo tanto no tiene relación alguna con cuestiones de programas Regionales ya que su campo de acción del propio Organismo es prestar el servicio de Estacionómetros en el Municipio.\n\nLo anterior de conformidad con su decreto de creación de fecha 9 de noviembre 2007.',
             documents: [],
           },
           {
             id: 'f3-f',
             letter: 'f)',
-            title: 'Las evaluaciones y encuestas que hagan los sujetos obligados a programas financiados con recursos públicos.',
+            title: 'Las evaluaciones y encuestas que hagan los sujetos obligados a programas financiados con recursos públicos;',
             responseText:
-              'De acuerdo a las facultades y obligaciones conferidas en la Ley Orgánica del Poder Ejecutivo del Estado de Jalisco en su artículo 19, este Organismo de Estacionómetros no realiza evaluaciones y encuestas a programas financiados con recursos públicos.',
+              'De acuerdo a las facultades y obligaciones conferidas en la ley orgánica del poder ejecutivo del Estado de Jalisco en su artículo 19 este Organismo de Estacionómetros no realiza evaluaciones y encuestas que hagan los sujetos obligados a programas financiados con recursos públicos.\n\nAunque ya se señaló que este organismo no realiza evaluaciones y encuestas, se adjunta el link denominado “evaluación programas públicos” que tiene por objeto instrumentar las tareas para lograr la detención oportuna de sus aspectos susceptibles, tanto en la planeación como en la ejecución de las acciones a fin de lograr el cumplimiento de los objetivos establecidos en el plan estatal de desarrollo.',
             documents: [],
           },
           {
@@ -1259,7 +1264,7 @@ export const INITIAL_CMS_STATE: CmsState = {
             letter: 'g)',
             title: 'Los demás instrumentos de planeación no comprendidos en los incisos anteriores.',
             responseText:
-              'Se informa que no existen otros instrumentos de planeación aplicables a Estacionómetros; en virtud de que este sujeto obligado es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande, Jalisco, con personalidad jurídica y patrimonio propio.',
+              'Se informa que no existen otros instrumentos de planeación aplicables a Estacionómetros; en virtud de que este sujeto obligado es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco con personalidad jurídica y patrimonio propio.',
             documents: [],
           },
         ],
@@ -1267,13 +1272,13 @@ export const INITIAL_CMS_STATE: CmsState = {
       {
         id: 'frac-4',
         roman: 'IV',
-        title: 'La información sobre la planeación estratégica gubernamental aplicable al y por el sujeto obligado',
+        title: 'La información sobre la planeación estratégica gubernamental aplicable al y por el sujeto obligado, que comprende:',
         summary: 'Plan Municipal de Desarrollo, Programas Operativos Anuales (POA) y normatividad operativa.',
         incisos: [
           {
             id: 'f4-a',
             letter: 'a)',
-            title: 'El plan general institucional del poder, organismo o municipio correspondiente, con las modificaciones de cuando menos los últimos tres años.',
+            title: 'El plan general institucional del poder, organismo o municipio correspondiente, con las modificaciones de cuando menos los últimos tres años;',
             documents: [
               {
                 id: 'f4-a-1',
@@ -1286,22 +1291,70 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f4-b',
             letter: 'b)',
-            title: 'Los programas operativos anuales, de cuando menos los últimos tres años.',
+            title: 'Los programas operativos anuales, de cuando menos los últimos tres años;',
             documents: [
               {
                 id: 'f4-b-1',
-                title: 'PROGRAMAS OPERATIVOS ANUALES (POA)',
+                title: 'PROGRAMAS OPERATIVOS',
                 url: 'https://gobiernos.info/index.php/s/zsZ5AXYJWspuHVh',
                 format: 'NUBE',
               },
             ],
           },
           {
-            id: 'f4-c-i',
-            letter: 'c) – i)',
-            title: 'Manuales de organización, operación, procedimientos, servicios, protocolos, indicadores y demás instrumentos normativos internos.',
+            id: 'f4-c',
+            letter: 'c)',
+            title: 'Los manuales de organización;',
             responseText:
-              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el Decreto de Creación vigente del 9 de Noviembre de 2007 y el Reglamento de Estacionómetros del Municipio de Zapotlán el Grande, Jalisco.',
+              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el decreto de creación Vigente del 9 de Noviembre 2007.',
+            documents: [],
+          },
+          {
+            id: 'f4-d',
+            letter: 'd)',
+            title: 'Los manuales de operación;',
+            responseText:
+              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el decreto de creación Vigente del 9 de Noviembre 2007.',
+            documents: [],
+          },
+          {
+            id: 'f4-e',
+            letter: 'e)',
+            title: 'Los manuales de procedimientos;',
+            responseText:
+              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el decreto de creación Vigente del 9 de Noviembre 2007.',
+            documents: [],
+          },
+          {
+            id: 'f4-f',
+            letter: 'f)',
+            title: 'Los manuales de servicios;',
+            responseText:
+              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el decreto de creación Vigente del 9 de Noviembre 2007.',
+            documents: [],
+          },
+          {
+            id: 'f4-g',
+            letter: 'g)',
+            title: 'Los protocolos;',
+            responseText:
+              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el decreto de creación Vigente del 9 de Noviembre 2007.',
+            documents: [],
+          },
+          {
+            id: 'f4-h',
+            letter: 'h)',
+            title: 'Los indicadores que permitan rendir cuentas de sus objetivos y resultados;',
+            responseText:
+              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el decreto de creación Vigente del 9 de Noviembre 2007.',
+            documents: [],
+          },
+          {
+            id: 'f4-i',
+            letter: 'i)',
+            title: 'Los demás instrumentos normativos internos aplicables;',
+            responseText:
+              'Este Organismo Público Descentralizado de la Administración Pública Municipal de Estacionómetros se rige por el decreto de creación Vigente del 9 de Noviembre 2007.',
             documents: [],
           },
         ],
@@ -1309,13 +1362,14 @@ export const INITIAL_CMS_STATE: CmsState = {
       {
         id: 'frac-5',
         roman: 'V',
-        title: 'La información financiera, patrimonial y administrativa',
+        title: 'La información financiera, patrimonial y administrativa, que comprende:',
         summary: 'Presupuesto de egresos, organigrama, plantilla, remuneraciones, nóminas, estados financieros, apoyos sociales, cuentas públicas, auditorías, padrón de proveedores, inventario de bienes, viáticos y pólizas de cheques.',
         incisos: [
           {
             id: 'f5-a',
             letter: 'a)',
-            title: 'Partidas del Presupuesto de Egresos de la Federación y del Estado.',
+            title:
+              'Las partidas de presupuesto de Egresos de la federación y del presupuesto de egresos del estado, así como los conceptos de clasificador por objeto del gasto, aplicables al y por el sujeto obligado, de cuando menos los últimos tres años;',
             responseText:
               'Este inciso no aplica para este Organismo Público Descentralizado Municipal de Estacionómetros ya que no cuenta con presupuesto de egresos tanto de la Federación como del Estado.',
             documents: [],
@@ -1323,19 +1377,21 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f5-b',
             letter: 'b)',
-            title: 'Ingresos extraordinarios recibidos por cualquier concepto.',
+            title:
+              'Los ingresos extraordinarios recibidos por cualquier concepto, señalando el origen de los recursos, el nombre de los responsables de recibirlos, administrarlos y ejercerlos, así como el proyecto o programa donde serán aplicados;',
             responseText:
-              'No aplica ya que no cuenta con ingresos extraordinarios recibidos por cualquier concepto, solamente sus ingresos propios por su operación.',
+              'Este inciso no aplica para este Organismo Público descentralizado Municipal de Estacionómetros ya que no cuenta con Ingresos extraordinarios recibidos por cualquier concepto, solamente sus ingresos propios por su operación.',
             documents: [],
           },
           {
             id: 'f5-c',
             letter: 'c)',
-            title: 'El presupuesto de egreso anual y, en su caso, el clasificador por objeto del gasto del sujeto obligado, de cuando menos los últimos tres años.',
+            title:
+              'El presupuesto de egreso anual y, en su caso, el clasificador por objeto del gasto del sujeto obligado, de cuando menos los últimos tres años.',
             documents: [
               {
                 id: 'f5-c-1',
-                title: 'Presupuesto de Egresos',
+                title: 'Presupuesto de egresos',
                 url: 'https://gobiernos.info/index.php/s/sB8fHjrzj7CWAmb',
                 format: 'NUBE',
               },
@@ -1344,19 +1400,20 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f5-d',
             letter: 'd)',
-            title: 'Convocatorias a concursos para ocupar cargos públicos y resultados.',
+            title: 'Las convocatorias a concursos para ocupar cargos públicos y los resultados de los mismos.',
             responseText:
-              'No aplica ya que no efectúa convocatorias para concursos para ocupar cargos públicos; estos son autorizados por la Junta de Gobierno con fundamento en el Ordenamiento de Creación del Organismo de fecha 09 de Noviembre del 2007.',
+              'Este inciso no aplica para este Organismo Público Descentralizado Municipal de Estacionómetros ya que no efectúa convocatorias para concursos para ocupar cargos públicos, estos son autorizados por la Junta de Gobierno con fundamento en el Ordenamiento de Creación del Organismo de fecha 09 de Noviembre del 2007.',
             documents: [],
           },
           {
             id: 'f5-e',
             letter: 'e)',
-            title: 'El organigrama del sujeto obligado, plantilla de personal y currículum vitae.',
+            title:
+              'El organigrama del sujeto obligado, con las modificaciones de cuando menos los últimos tres años, así como la plantilla del personal del sujeto obligado, con las modificaciones de cuando menos los últimos tres años, en la que se incluya el número total de plazas del personal de base, del personal de confianza y las vacantes.',
             documents: [
-              { id: 'f5-e-1', title: 'Organigrama del Organismo', url: 'https://gobiernos.info/index.php/s/uaYdEgEfLVrweO4', format: 'NUBE' },
-              { id: 'f5-e-2', title: 'Plantilla de Personal del Organismo', url: 'https://gobiernos.info/index.php/s/n3RbrXBxVJ4ZOTP', format: 'NUBE' },
-              { id: 'f5-e-3', title: 'Currículum Vitae del Personal', url: 'https://gobiernos.info/index.php/s/TESrbZn06Q9j93m', format: 'NUBE' },
+              { id: 'f5-e-1', title: 'Organigrama del Organismo.', url: 'https://gobiernos.info/index.php/s/uaYdEgEfLVrweO4', format: 'NUBE' },
+              { id: 'f5-e-2', title: 'Plantilla de personal del Organismo', url: 'https://gobiernos.info/index.php/s/n3RbrXBxVJ4ZOTP', format: 'NUBE' },
+              { id: 'f5-e-3', title: 'Curriculum Vitae del Personal', url: 'https://gobiernos.info/index.php/s/TESrbZn06Q9j93m', format: 'NUBE' },
             ],
           },
           {
@@ -1364,58 +1421,77 @@ export const INITIAL_CMS_STATE: CmsState = {
             letter: 'f)',
             title: 'Las remuneraciones mensuales por puesto, incluidas todas las prestaciones, estímulos o compensaciones.',
             documents: [
-              { id: 'f5-f-1', title: 'Remuneraciones Mensuales por Puesto', url: 'https://gobiernos.info/index.php/s/Ek3vSjuZm3oblwK', format: 'NUBE' },
+              { id: 'f5-f-1', title: 'REMUNERACIONES MENSUALES POR PUESTO.', url: 'https://gobiernos.info/index.php/s/Ek3vSjuZm3oblwK', format: 'NUBE' },
             ],
           },
           {
             id: 'f5-g',
             letter: 'g)',
-            title: 'Las nóminas completas del sujeto obligado de cuando menos los últimos tres años.',
+            title:
+              'Las nominas completas del sujeto obligado en las que se incluya las gratificaciones, primas, comisiones, dietas y estímulos, de cuando menos los últimos tres años, y en su caso, con sistema de búsqueda;',
             documents: [
-              { id: 'f5-g-1', title: 'Nóminas Oficiales', url: 'https://gobiernos.info/index.php/s/fk52kfIoBmD62rh', format: 'NUBE' },
+              { id: 'f5-g-1', title: 'Nominas', url: 'https://gobiernos.info/index.php/s/fk52kfIoBmD62rh', format: 'NUBE' },
             ],
           },
           {
             id: 'f5-h',
             letter: 'h)',
-            title: 'Listado de jubilados y pensionados y el monto que reciben.',
-            responseText: 'No aplica ya que a la fecha no cuenta con listado de Jubilados y Pensionados.',
+            title: 'El listado de jubilados y pensionados y el monto que reciben;',
+            responseText:
+              'Este inciso no aplica para este Organismo Público Descentralizado Municipal de Estacionómetros ya que a la fecha no cuenta con listado de Jubilados y Pensionados.',
             documents: [],
           },
           {
             id: 'f5-j1',
-            letter: 'i) / j)',
-            title: 'Los estados financieros mensuales, de cuando menos los últimos tres años.',
+            letter: 'j)',
+            title: 'Los estados financieros mensuales, de cuando menos los últimos tres años;',
             documents: [
-              { id: 'f5-j1-1', title: 'Estados Financieros Mensuales', url: 'https://gobiernos.info/index.php/s/eVmHG0bCqJnoz6n', format: 'NUBE' },
+              { id: 'f5-j1-1', title: 'Estados Financieros', url: 'https://gobiernos.info/index.php/s/eVmHG0bCqJnoz6n', format: 'NUBE' },
             ],
           },
           {
             id: 'f5-j2',
-            letter: 'j) / k)',
-            title: 'Gastos de comunicación social y contratos por honorarios o asesorías.',
+            letter: 'J)',
+            title:
+              'Los gastos de comunicación social, de cuando menos los últimos tres años, donde se señale cuando menos la fecha, monto y partida de la erogación, responsable directo de la autorización de la contratación, denominación del medio de comunicación contratado, descripción del servicio contratado, justificación y relación con alguna función o servicio público.',
             responseText:
-              'Dentro del Presupuesto de Egresos del OPD no se tiene presupuestado en los últimos 3 años recursos para el rubro de Comunicación Social y Publicidad, ni cuenta con contratos por servicios o por honorarios por concepto de asesorías.',
+              'Dentro del Presupuesto de Egresos del Organismo Público Descentralizado de Estacionómetros no se tiene presupuestado en los últimos 3 años recursos para el rubro de Comunicación Social y Publicidad.',
+            documents: [],
+          },
+          {
+            id: 'f5-k',
+            letter: 'k)',
+            title:
+              'El contrato de prestación de servicios o por honorarios, y el gasto realizado por concepto de pago de asesorías al sujeto obligado, donde se señale nombre de la empresa, institución o individuos, el concepto de cada una de las asesorías, así como el trabajo realizado.',
+            responseText:
+              'Este Organismo Publico Descentralizado de Estacionómetros no cuenta con contratos por servicios o por honorarios por concepto de asesorías al Organismo.',
             documents: [],
           },
           {
             id: 'f5-l',
             letter: 'l)',
-            title: 'Subsidios y apoyos económicos o en especie otorgados a personas físicas por el OPD Administración de Estacionómetros.',
+            title:
+              'Los subsidios, en especie o en numerario, recibidos por el sujeto obligado, así como los otorgados por el sujeto obligado, en los que se señale lo siguiente:',
             responseText:
-              'El OPD Administración de Estacionómetros opera con ingresos propios generados por la misma operación; no recibe subsidios y destina sus recursos netos a la Asistencia Social.',
+              '1.- Área\n2.- Denominación del programa\n3.- Periodo de Vigencia\n4.- Diseño, objetivos y alcances;\n5.- Metas Físicas;\n6.- Población beneficiada estimada;\n7.- Monto aprobado, modificado y ejercido, así como los calendarios de su programación presupuestal;\n8.- Requisitos y procedimientos de acceso;\n9.- Procedimientos que queja o inconformidad ciudadana.\n10.- Mecanismos de exigilidad;\n11.- Mecanismos de evaluación, informes de evaluación y seguimientos de recomendaciones;\n12.- Indicadores con nombre, definición, método de cálculo, unidad de medida, dimensión frecuencia de medición, nombres de las bases de datos utilizadas para su cálculo;\n13.- Formas de participación social;\n14.- Articulación con otros programas sociales;\n15.- Vinculo a las reglas de operación o documento equivalente;\n16.- Informes periódicos sobre la ejecución y los resultados de las evaluaciones realizadas;\n17.- Padrón de beneficiarios, mismo que deberá contener nombre de la persona física o denominación social de las personas jurídicas beneficiarias, el monto, recurso, beneficio o apoyo otorgado para casa una de ellas, unidad territorial, edad y sexo; y\n18.- Además de los señalado en los numerales anteriores, en el caso de donaciones, estímulos y apoyos hechos a terceros en dinero o en especie, otorgados por el sujeto obligado, se deberá señalar el concepto o nombre del donativo, estimulo o apoyo, monto, nombre del beneficiario, temporalidad, criterios para otorgarlos, así como el acta minuta y oficio de aprobación;\n\nEl Organismo Público Descentralizado Administración de Estacionómetros opera con ingresos propios generados por la misma operación, no recibe ni otorga ningún tipo de subsidio.\n\nAPOYOS ECONOMICOS O EN ESPECIE OTORGADOS A PERSONAS FISICAS POR EL OPD ADMINISTRACION DE ESTACIONOMETROS:',
             documents: [
-              { id: 'f5-l-1', title: 'Apoyos Económicos o en Especie Otorgados (Evidencia Fotográfica)', url: 'https://estacionometroszapotlan.org.mx/fotos-de-apoyos', format: 'ENLACE' },
+              {
+                id: 'f5-l-1',
+                title: 'Apoyos económicos o en especie',
+                url: 'https://estacionometroszapotlan.org.mx/fotos-de-apoyos',
+                format: 'ENLACE',
+              },
             ],
           },
           {
             id: 'f5-m',
             letter: 'm)',
-            title: 'Listado de personas físicas o jurídicas a quienes se les asigne o permita usar recursos públicos.',
+            title:
+              'El listado de personas físicas o jurídicas a quienes, por cualquier motivo, se les asigne o permita usar recursos públicos o, en los términos de las disposiciones aplicables, realicen actos de autoridad, así como los informes que dichas personas les entreguen sobre el uso y destino de dichos recursos;',
             documents: [
               {
                 id: 'f5-m-1',
-                title: 'Instituciones que reciben apoyo del OPD (Asociaciones Civiles)',
+                title: 'Instituciones que reciben apoyo de OPD.',
                 url: '/images/transparencia/10.-%20INSTITUCIONES%20QUE%20RECIBEN%20RECURSOS%20ECONOMICOS/ASOCIACIONES%20CIVILES.pdf',
                 format: 'PDF',
               },
@@ -1424,7 +1500,8 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f5-n',
             letter: 'n)',
-            title: 'Las cuentas públicas, las auditorías internas y externas, así como los demás informes de gestión financiera.',
+            title:
+              'Las cuentas públicas, las auditorías internas y externas, así como los demás informes de gestión financiera del sujeto obligado, de cuando menos los últimos tres años;',
             documents: [
               { id: 'f5-n-1', title: 'Informes de Avance de Gestión Financiera', url: 'https://gobiernos.info/index.php/s/RVKLG6ydA1pmrtJ', format: 'NUBE' },
               { id: 'f5-n-2', title: 'Cuentas Públicas', url: 'https://gobiernos.info/index.php/s/gcYe4iTmncIZkkw', format: 'NUBE' },
@@ -1434,130 +1511,469 @@ export const INITIAL_CMS_STATE: CmsState = {
           {
             id: 'f5-nn',
             letter: 'ñ)',
-            title: 'Los padrones de proveedores o contratistas, de cuando menos los tres últimos años.',
+            title: 'Los padrones de proveedores o contratistas, de cuando menos los tres últimos años;',
             documents: [
-              { id: 'f5-nn-1', title: 'Padrón de Proveedores del Organismo', url: 'https://gobiernos.info/index.php/s/2mYry7e4Bzw7kbf', format: 'NUBE' },
+              { id: 'f5-nn-1', title: 'Padrón de proveedores del Organismo.', url: 'https://gobiernos.info/index.php/s/2mYry7e4Bzw7kbf', format: 'NUBE' },
             ],
           },
           {
-            id: 'f5-op',
-            letter: 'o) – q)',
-            title: 'Adjudicaciones directas, concursos por invitación, licitaciones públicas y cancelación de créditos fiscales.',
+            id: 'f5-o',
+            letter: 'o)',
+            title:
+              'La información sobre adjudicaciones directas en materia de adquisiciones, obra pública, proyectos de inversión y prestación de servicios, de cuando menos los últimos tres años, que deberá contener, por lo menos, lo siguiente:',
             responseText:
-              'Dadas las características de este Organismo, no existen adjudicaciones directas, concursos por invitación ni licitaciones públicas en materia de obra pública o proyectos de inversión, ni cancelación de créditos fiscales.',
+              '1.- La propuesta enviada por el participante;\n2.- Los motivos y fundamentos legales aplicados para llevarla a cabo;\n3.- La autorización del ejercicio de la opción;\n4.- En su caso, las cotizaciones consideradas, especificando los nombres de los proveedores y los montos;\n5.- El nombre de la persona física i jurídica adjudicada;\n6.- La unidad administrativa solicitante y la responsable de su ejecución;\n7.- El número, fecha, el monto del contrato y el plazo de entrega o de ejecución de los servicios u obra;\n8.- Los mecanismos de vigilancia y supervisión, incluyendo, en su caso, los estudios de impacto urbano y ambiental, según corresponda;\n9.- Los informes de avances sobre las obras o servicios contratados;\n10.- El convenio de terminación; y\n11.- El finiquito;\n\nDadas a las características de este Organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco siendo su objetivo el prestar y administrar el Servicio Público de Estacionómetros del Municipio, por lo tanto no existen adjudicaciones directas en materia de adquisiciones, obra pública, proyectos de inversión y prestación de servicios.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
             lastUpdated: 'Jueves 28 de Agosto de 2025',
+            documents: [],
+          },
+          {
+            id: 'f5-p',
+            letter: 'p)',
+            title:
+              'La información sobre concurso por invitación y licitaciones públicas en materia de adquisiciones, obra pública, proyectos de inversión y prestación de servicios, de cuando menos los últimos tres años, que deberá contener, por lo menos, lo siguiente:',
+            responseText:
+              '1.- La convocatoria o invitación emitida, así como los fundamentos legales aplicados para llevarla a cabo;\n2.- Los nombres de los participantes o invitados;\n3.- El nombre del ganador y las razones que lo justifican;\n4.- El área solicitante y la responsable de su ejecución;\n5.- Las convocatorias e invitaciones emitidas;\n6.- Los dictámenes y fallo de adjudicación;\n7.- El contrato y, en su caso, sus anexos;\n8.- Los mecanismo de vigilancia y supervisión, incluyendo, en su caso, los estudios de impacto urbano y ambiental, según corresponda;\n9.- La partida presupuestal, de conformidad con el clasificador por objeto del gasto, en el caso de ser aplicable;\n10.- Origen de los recursos especificando si son federales, estatales o municipales, así como el tipo de fondo de participación o aportación respectiva;\n11.- Los convenios modificatorios que, en su caso, sean firmados, precisando el objeto y la fecha de celebración;\n12.- Los informes de avance físico y financiero sobre las obras o servicios contratados;\n13.- El convenio de terminación; y\n14.- El finiquito;\n\nDadas a las características de este Organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco siendo su objetivo el prestar y administrar el Servicio Público de Estacionómetros del Municipio, por lo tanto no existen concursos por invitación y licitaciones públicas en materia de adquisiciones, obra pública, proyectos de inversión y prestación de servicios.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
+            lastUpdated: 'Jueves 28 de Agosto de 2025',
+            documents: [],
+          },
+          {
+            id: 'f5-q',
+            letter: 'q)',
+            title:
+              'El nombre, denominación o razón social y clave del Registro Federal de Contribuyentes de quienes se les hubiera cancelado o condonado algún crédito fiscal, los montos respectivos, así como la información estadística sobre las exenciones previstas en las disposiciones fiscales;',
+            responseText:
+              'Este Inciso no aplica para este Organismo Público Descentralizado Municipal de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco.',
             documents: [],
           },
           {
             id: 'f5-r',
             letter: 'r)',
-            title: 'Los inventarios de bienes muebles e inmuebles del sujeto obligado, de cuando menos los últimos tres años.',
+            title:
+              'Los inventarios de bienes muebles e inmuebles del sujeto obligado, de cuando menos los últimos tres años, donde se señale cuando menos la descripción, el valor, el régimen jurídico y el uso o afectación del bien.',
             documents: [
-              { id: 'f5-r-1', title: 'Inventario de Bienes Muebles', url: 'https://gobiernos.info/index.php/s/tw5t5mkGh5ZPWsV', format: 'NUBE' },
+              { id: 'f5-r-1', title: 'INVENTARIO DE BIENES MUEBLES', url: 'https://gobiernos.info/index.php/s/tw5t5mkGh5ZPWsV', format: 'NUBE' },
             ],
           },
           {
             id: 'f5-s',
             letter: 's)',
-            title: 'Los gastos de representación, viáticos y viajes oficiales, su costo, itinerario, agenda y resultados.',
+            title: 'Los gastos de representación, viáticos y viajes oficiales, su costo, itinerario, agenda y resultados;',
             documents: [
-              { id: 'f5-s-1', title: 'Viáticos Oficiales', url: 'https://gobiernos.info/index.php/s/z8F8RddHE69sI2X', format: 'NUBE' },
+              { id: 'f5-s-1', title: 'Viáticos', url: 'https://gobiernos.info/index.php/s/z8F8RddHE69sI2X', format: 'NUBE' },
             ],
           },
           {
-            id: 'f5-v',
-            letter: 't) – z)',
-            title: 'Pólizas de cheques expedidos, estados de cuenta bancarios, deuda pública, declaraciones patrimoniales y responsabilidad administrativa.',
+            id: 'f5-t',
+            letter: 't)',
+            title: 'Las concesiones, licencias, permisos o autorizaciones otorgadas de los últimos tres años;',
             responseText:
-              'Los estados de cuenta bancarios se encuentran en las pólizas de cheques del Organismo. El OPD no refleja deuda pública ni procedimientos de responsabilidad administrativa. Las declaraciones patrimoniales se rigen conforme al Art. 100 de la Ley de Responsabilidades de los Servidores Públicos del Estado de Jalisco.',
+              'No aplica para este Organismo Público Descentralizado Municipal de Estacionómetros, ya que no se ha otorgado ninguna concesión, licencia o permiso por parte del Organismo.',
+            documents: [],
+          },
+          {
+            id: 'f5-u',
+            letter: 'u)',
+            title: 'Los decretos y expedientes relativos a las expropiaciones que realicen por utilidad pública;',
+            responseText:
+              'No aplica para este Organismo Público Descentralizado Municipal de Estacionómetros, ya que por sus características y su objetivo de creación no puede decretar expropiaciones por utilidad pública.',
+            documents: [],
+          },
+          {
+            id: 'f5-v',
+            letter: 'v)',
+            title:
+              'Las pólizas de los cheques expedidos, con identificación del número de cheque o transferencia, monto y nombre del beneficiario, indicando el motivo de la erogación, en el que de manera detallada y completa se indique para que se erogo el recurso público, o en su caso la descripción que aparezca en la factura correspondiente; siempre y cuando con ello se aporten los elementos cualitativos y cuantitativos de la finalidad del cheque o transferencia;',
             documents: [
-              { id: 'f5-v-1', title: 'Pólizas de Cheques y Estados de Cuenta', url: 'https://gobiernos.info/index.php/s/fpa5MwtafEbf0JV', format: 'NUBE' },
+              { id: 'f5-v-1', title: 'Pólizas de cheques', url: 'https://gobiernos.info/index.php/s/fpa5MwtafEbf0JV', format: 'NUBE' },
             ],
+          },
+          {
+            id: 'f5-w',
+            letter: 'w)',
+            title:
+              'El estado de la deuda pública del sujeto obligado, donde se señale cuando menos responsable de la autorización, fecha de contratación, monto del crédito, tasa de interés, monto total amortizable, plazo del vencimiento, institución crediticia, objeto de aplicación y avance de aplicación de cada deuda contratada;',
+            responseText:
+              'No aplica para este Organismo Público Descentralizado Municipal de Estacionómetros, ya que no refleja deuda pública.',
+            documents: [],
+          },
+          {
+            id: 'f5-x',
+            letter: 'x)',
+            title:
+              'Los estados de cuenta bancaria que expiden las instituciones financieras, numero de cuentas bancarias, estados financieros, cuentas de fideicomisos e inversiones, de cuando menos los últimos seis meses;',
+            responseText:
+              'Los estados de cuenta bancarios se encuentran en las pólizas de cheques del Organismo.',
+            documents: [],
+          },
+          {
+            id: 'f5-y',
+            letter: 'y)',
+            title:
+              'La información de versión publica de las declaraciones patrimoniales de los servidores públicos que así lo determinen, en los sistemas habilitados para ello, de acuerdo a la normatividad aplicable; y',
+            responseText:
+              'Conforme a lo que establece al Artículo 100 de la Ley de Responsabilidades de los Servidores Públicos del Estado de Jalisco, solo se publicaran las declaraciones patrimoniales con autorización del Servidor Público Autorizado.',
+            documents: [],
+          },
+          {
+            id: 'f5-z',
+            letter: 'z)',
+            title:
+              'El registro de los procedimientos de responsabilidad administrativa, con indicaciones del número de expediente, fecha de ingreso, nombre del denunciante, nombre y cargo del denunciado, causa del procedimiento, estado procesal y, en su caso, la sanción impuesta;',
+            responseText:
+              'No aplica para este Organismo Público Descentralizado Municipal de Estacionómetros ya que no tiene procedimientos de responsabilidad administrativa.',
+            documents: [],
           },
         ],
       },
       {
         id: 'frac-6',
         roman: 'VI',
-        title: 'La información sobre la gestión pública',
+        title: 'La información sobre la gestión pública, que comprende:',
         summary: 'Funciones públicas, Junta de Gobierno, distribución 70%/30% de ingresos para asistencia social, sesiones de órganos colegiados, informes anuales y estadísticas.',
         incisos: [
           {
             id: 'f6-a',
             letter: 'a)',
-            title: 'Las funciones públicas que realiza el sujeto obligado.',
+            title:
+              'Las funciones públicas que realizan el sujeto obligado, donde se señale cuando menos el fundamento legal, la descripción de la función pública, así como los recursos materiales, humanos y financieros asignados para la realización del a función pública;',
             responseText:
-              'El OPD de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco, es administrado por una Junta de Gobierno integrada por el Presidente Municipal, Consejeros de las Instituciones de Asistencia Social y Regidores del H. Ayuntamiento (Art. 6 del Ordenamiento Jurídico). Surge para que todos los recursos recaudados por el cobro de Estacionómetros sean destinados a las Instituciones de Asistencia Social del Municipio.',
+              'El Organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco., es administrado por una Junta de Gobierno que es la máxima autoridad el Organismo Municipal y está integrado por un Presidente, que es el Presidente Municipal, por Consejeros de las Instituciones de Asistencia Social y por Regidores del H. Ayuntamiento del Municipio de Zapotlan el Grande, como lo establece el Ordenamiento Jurídico del Organismo en su Artículo 6. Surge dicho Organismo por una promesa de campaña para que todos los recursos recaudados por el cobro de los Estacionómetros fueran destinados para las Instituciones de Asistencia Social del Municipio de Zapotlán el Grande, Jalisco.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
             lastUpdated: 'Jueves 28 de Agosto de 2025',
             documents: [],
           },
           {
             id: 'f6-b',
             letter: 'b)',
-            title: 'Los Servicios Públicos que presta el sujeto obligado.',
+            title:
+              'Los Servicios Públicos que presta el sujeto obligado, donde se señale cuando menos la descripción y cobertura del servicio público; los recursos materiales, humanos y financieros asignados para la prestación del servicio público y el número y tipo de beneficiarios directos e indirectos del servicio público;',
             responseText:
-              'I. Prestar y administrar el servicio público de Estacionómetros del Municipio. · II. Garantizar el manejo adecuado de los recursos provenientes de la prestación del servicio. · III. El cobro del servicio conforme a la Ley de Ingresos Municipal. · IV. La distribución del 70% del ingreso neto entre las Instituciones de Asistencia Social que integran el OPD avalado por la Junta de Gobierno. · V. La aportación del 30% del ingreso mensual al H. Ayuntamiento local para destinarlo a la Asistencia Social.',
+              'Los objetivos y fines del organismo son los siguientes:\nI. Prestar y Administrar el servicio público de Estacionómetros del Municipio.\nII. Garantizar el manejo adecuado de los recursos provenientes de la prestación del servicio de Estacionómetros.\nIII. El cobro del servicio de los Estacionómetros de acuerdo de lo establecido a la ley de ingresos Municipal.\nIV. La distribución del 70% del ingreso neto será entre las Instituciones de Asistencia Social que integran el OPD debiendo ser avalado por la Junta de Gobierno, en las cantidades y proporciones que esta determine de acuerdo a las necesidades y proyectos de cada Institución.\nV. La aportación del 30% del ingreso mensual se entregara al H. Ayuntamiento local para destinarlo a la Asistencia Social.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
             lastUpdated: 'Jueves 28 de Agosto de 2025',
             documents: [],
           },
           {
-            id: 'f6-ij',
-            letter: 'i) – j)',
-            title: 'Lugar, día, hora, orden del día y actas o minutas de las reuniones o sesiones de sus órganos colegiados (Junta de Gobierno).',
+            id: 'f6-c',
+            letter: 'c)',
+            title:
+              'Las obras públicas que realiza el sujeto obligado, de cuando menos los últimos tres años, donde se señale cuando menos la descripción de la obra, el ejecutor y supervisor de la obra, el costo inicial y final, la superficie construida por metros cuadrados; costo por metro cuadrado; su relación con los instrumentos de planeación del desarrollo, y el número y tipo de beneficiarios directos e indirectos de la obra;',
             responseText:
-              'La Junta de Gobierno celebra sesiones ordinarias y extraordinarias previa convocatoria por el Presidente de la misma en las oficinas del Organismo.',
+              'Dadas a las características de este Organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco siendo su objetivo el prestar y administrar el Servicio Público de Estacionómetros del Municipio, por lo tanto no efectúa obras públicas.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
+            lastUpdated: 'Jueves 28 de Agosto de 2025',
+            documents: [],
+          },
+          {
+            id: 'f6-d',
+            letter: 'd)',
+            title:
+              'Los programas sociales que aplica el sujeto obligado, de cuando menos los últimos tres años, donde se señale cuando menos los objetivos, metas, presupuesto y reglas de operación del programa; los requisitos, tramites y formatos para ser beneficiario; el entidad pública ejecutora, el responsable directo, numero de personal que lo aplica, y el costo de operación del programa; el padrón de beneficiarios del programa, y la medición de avances de la ejecución del gasto, y el cumplimiento de metas y objetivos del programa, incluida la metodología empleada;',
+            responseText:
+              'Dadas a las características de este Organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco siendo su objetivo el prestar y administrar el Servicio Público de Estacionómetros del Municipio, por lo tanto no realiza programas sociales.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
+            lastUpdated: 'Jueves 28 de Agosto de 2025',
+            documents: [],
+          },
+          {
+            id: 'f6-e',
+            letter: 'e)',
+            title:
+              'Las políticas públicas que elaboran y aplica el sujeto obligado, de cuando menos los últimos tres años;',
+            responseText:
+              'Dadas a las características de este Organismo este apartado no es aplicable ya que Estacionómetros es un Organismo Público Descentralizado del Gobierno Municipal de Zapotlán el Grande Jalisco siendo su objetivo el prestar y administrar el Servicio Público de Estacionómetros del Municipio, por lo tanto no efectúa políticas públicas.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
+            lastUpdated: 'Jueves 28 de Agosto de 2025',
+            documents: [],
+          },
+          {
+            id: 'f6-f',
+            letter: 'f)',
+            title:
+              'Los convenios, contratos y demás instrumentos jurídicos suscritos por el sujeto obligado, de cuando menos los últimos tres años;',
+            responseText:
+              'El Organismo Publico Descentralizado de la Administración Pública Municipal de Administración de Estacionómetros no refleja instrumentos jurídicos suscritos.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
+            lastUpdated: 'Jueves 28 de Agosto de 2025',
+            documents: [],
+          },
+          {
+            id: 'f6-g',
+            letter: 'g)',
+            title:
+              'Las concesiones, licencias, permisos, autorizaciones y demás actos administrativos otorgados por el sujeto obligado, de cuando menos los últimos tres años, en el que se incluyan los requisitos para acceder a ellos y, en su caso, los formatos correspondientes;',
+            responseText:
+              'El Organismo Publico Descentralizado de la Administración Pública Municipal de Estacionómetros no refleja Concesiones, Licencias, Permisos y Autorizaciones y Actos Administrativos.\n\nFecha de la última revisión y/o actualización: Jueves 28 de Agosto de 2025',
+            lastUpdated: 'Jueves 28 de Agosto de 2025',
+            documents: [],
+          },
+          {
+            id: 'f6-h',
+            letter: 'h)',
+            title: 'La agenda diaria de actividades del sujeto obligado, de cuando menos el último mes;',
+            responseText:
+              'Dadas a las características de este Organismo en este apartado Estacionómetros tiene como su objetivo principal el prestar y administrar el Servicio Público de Estacionómetros del Municipio, por lo tanto su agenda se basa única y exclusivamente en realizar las actividades necesarias para realizar el trabajo adecuadamente para cumplir con el objetivo del Organismo.',
+            documents: [],
+          },
+          {
+            id: 'f6-i',
+            letter: 'i)',
+            title:
+              'El lugar, día y hora de las todas las reuniones o sesiones de sus órganos colegiados, junto con el orden del día y una relación detallada de los asuntos a tratar, así como la indicación del lugar y forma en que se puedan consultar los documentos públicos relativos, con cuando menos veinticuatro horas anteriores a la celebración de dicha reunión o sesión;',
+            responseText:
+              'Las Sesiones de la Junta de Gobierno, celebra sesiones ordinarias y extraordinarias cuando se requiera previa convocatoria por el Presidente de la misma, celebrándose las sesiones en las oficinas del Organismo y el contenido de las Sesiones pueden ser consultadas en el siguiente link:',
             documents: [
-              { id: 'f6-ij-1', title: 'Actas y Sesiones de la Junta de Gobierno del OPD', url: 'https://gobiernos.info/index.php/s/xy0p9opKjfmX4z2', format: 'NUBE' },
+              { id: 'f6-i-1', title: 'Sesiones de la Junta de Gobierno del OPD', url: 'https://gobiernos.info/index.php/s/xy0p9opKjfmX4z2', format: 'NUBE' },
             ],
           },
           {
-            id: 'f6-ln',
-            letter: 'l) – n)',
-            title: 'Informes trimestrales y anuales de actividades y estadísticas en cumplimiento de sus facultades.',
+            id: 'f6-j',
+            letter: 'j)',
+            title:
+              'Las versiones estenográficas, así como las actas o minutas de las reuniones o sesiones de sus órganos colegiados;',
             responseText:
-              'Los informes anuales y estadísticas del Organismo pueden ser consultados en las sesiones celebradas ante la Junta de Gobierno y en la Cuenta Pública.',
+              'Las actas de las sesiones pueden ser consultadas en el link:',
             documents: [
-              { id: 'f6-ln-1', title: 'Informes Anuales y Estadísticas en Sesiones del OPD', url: 'https://gobiernos.info/index.php/s/xy0p9opKjfmX4z2', format: 'NUBE' },
+              { id: 'f6-j-1', title: 'Actas y Minutas de Sesiones de la Junta de Gobierno del OPD', url: 'https://gobiernos.info/index.php/s/xy0p9opKjfmX4z2', format: 'NUBE' },
+            ],
+          },
+          {
+            id: 'f6-k',
+            letter: 'k)',
+            title:
+              'La integración, la regulación básica y las actas de las reuniones de los consejos ciudadanos reconocidos oficialmente por el sujeto obligado con el propósito de que la ciudadanía participe o vigile la actividad de sus órganos y dependencias;',
+            responseText:
+              'El Organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande Jalisco, no tiene ningún consejo ciudadano conformado.',
+            documents: [],
+          },
+          {
+            id: 'f6-l',
+            letter: 'l)',
+            title:
+              'Los informes trimestrales y anuales de actividades del sujeto obligado, de cuando menos los últimos tres años;',
+            responseText:
+              'Los informes anuales del Organismo pueden ser consultados tanto en las sesiones celebradas donde se informa a la Junta de Gobierno el reporte anual, así como en la Cuenta Pública en el link:',
+            documents: [
+              { id: 'f6-l-1', title: 'Informes Anuales de Actividades en Sesiones del OPD', url: 'https://gobiernos.info/index.php/s/xy0p9opKjfmX4z2', format: 'NUBE' },
+            ],
+          },
+          {
+            id: 'f6-m',
+            letter: 'm)',
+            title:
+              'Las recomendaciones emitidas por los órganos públicos del Estado mexicano u organismos internacionales garantes de los derechos humanos, así como las acciones que han llevado a cabo para su atención;',
+            responseText:
+              'El Organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande Jalisco, no ha recibido ninguna recomendación al respecto.',
+            documents: [],
+          },
+          {
+            id: 'f6-n',
+            letter: 'n)',
+            title:
+              'Las estadísticas que generen en cumplimiento de las facultades, competencias o funciones con la mayor desagregación posible;',
+            responseText:
+              'Este inciso de estadísticas que se generan en cumplimiento de las facultades, competencias o funciones del Organismo Público Descentralizado Municipal de Estacionómetros, están reflejadas en el link:',
+            documents: [
+              { id: 'f6-n-1', title: 'Estadísticas del Organismo en Sesiones del OPD', url: 'https://gobiernos.info/index.php/s/xy0p9opKjfmX4z2', format: 'NUBE' },
             ],
           },
         ],
       },
       {
-        id: 'frac-7-14',
-        roman: 'VII – XIV',
-        title: 'Resoluciones, Participación Ciudadana, Relaciones Laborales, Ingresos y Destino Social, Archivo Documental y Contabilidad Gubernamental',
-        summary: 'Fracciones VII a XIV del Artículo 8 de la LTAIPEJM.',
+        id: 'frac-7',
+        roman: 'VII',
+        title: 'Las versiones públicas de las resoluciones y laudos que emitan los sujetos obligados, en procesos o procedimientos seguidos en forma de juicio y que hayan causado estado;',
+        summary: 'Resoluciones y laudos emitidos en procesos seguidos en forma de juicio.',
         incisos: [
           {
-            id: 'f7-9',
-            letter: 'VII – IX',
-            title: 'Laudos, mecanismos de participación ciudadana e información pública ordinaria y proactiva.',
+            id: 'f7-a',
+            letter: 'VII',
+            title: 'Versiones públicas de las resoluciones y laudos que emitan los sujetos obligados, en procesos o procedimientos seguidos en forma de juicio y que hayan causado estado;',
             responseText:
-              'Fracciones VII y VIII no aplican por la naturaleza del OPD. Fracción IX: Toda la información pública ordinaria, proactiva o focalizada se encuentra publicada de forma permanente en este portal institucional.',
+              'Este apartado no aplica para este Organismo Público Descentralizado Municipal de Estacionómetros, ya que no refleja resoluciones y laudos ya sea en proceso o que hayan causado estado.',
             documents: [],
           },
+        ],
+      },
+      {
+        id: 'frac-8',
+        roman: 'VIII',
+        title: 'Los mecanismos e instrumentos de participación ciudadana que puedan acceder o ejercer ante el sujeto obligado;',
+        summary: 'Mecanismos de participación ciudadana y representación ante la Junta de Gobierno.',
+        incisos: [
           {
-            id: 'f10-11',
-            letter: 'X – XI',
-            title: 'Condiciones generales de trabajo y estudios financiados con recursos públicos.',
+            id: 'f8-a',
+            letter: 'VIII',
+            title: 'Los mecanismos e instrumentos de participación ciudadana que puedan acceder o ejercer ante el sujeto obligado;',
             responseText:
-              'Fracción X: Las relaciones laborales del personal de base y de confianza del Organismo se regulan en forma directa mediante la celebración de un Contrato de Trabajo y no se cuenta con Sindicato. Fracción XI: El OPD no ha financiado estudios a la fecha.',
-            documents: [],
+              'Este apartado no aplica para este Organismo Público Descentralizado Municipal de Estacionómetros, ya que no refleja mecanismo e instrumentos de participación ciudadana.',
+            documents: [
+              {
+                id: 'f8-a-1',
+                title: 'Actas de Sesiones de la Junta de Gobierno del OPD',
+                url: 'https://gobiernos.info/index.php/s/xy0p9opKjfmX4z2',
+                format: 'NUBE',
+              },
+            ],
           },
+        ],
+      },
+      {
+        id: 'frac-9',
+        roman: 'IX',
+        title: 'La información pública ordinaria, proactiva o focalizada que considere el sujeto obligado, por sí o a propuesta del Instituto;',
+        summary: 'Información pública proactiva, tarifas vigentes, apoyos otorgados y estados financieros.',
+        incisos: [
           {
-            id: 'f12',
+            id: 'f9-a',
+            letter: 'IX',
+            title: 'La información pública ordinaria, proactiva o focalizada que considere el sujeto obligado, por sí o a propuesta del Instituto;',
+            responseText:
+              'El Organismo Publico Descentralizado de la Administración Pública Municipal considera que toda la información pública ordinaria, proactiva o focalizada está plasmada tanto en la página web del Organismo estacionometroszapotlan.com',
+            documents: [
+              {
+                id: 'f9-a-1',
+                title: 'Servicio de Estacionómetros y Tarifas Vigentes 2026',
+                url: '/media/attachments/2026/02/09/servicio-2026.pdf',
+                year: '2026',
+                format: 'PDF',
+              },
+              {
+                id: 'f9-a-2',
+                title: 'Estados Financieros',
+                url: 'https://gobiernos.info/index.php/s/eVmHG0bCqJnoz6n',
+                format: 'NUBE',
+              },
+              {
+                id: 'f9-a-3',
+                title: 'Compendio Fotográfico de Apoyos de Asistencia Social',
+                url: '/images/transparencia/14.-%20GALERIA/GALERIA.pdf',
+                format: 'PDF',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'frac-10',
+        roman: 'X',
+        title: 'Las condiciones generales de trabajo, contratos o convenios que regulen las relaciones laborales del personal de base o de confianza, así como los recursos públicos económicos, en especie o donativos, que sean entregados a los sindicatos y ejerzan como recursos públicos;',
+        summary: 'Condiciones generales de trabajo y contratos laborales del personal del Organismo.',
+        incisos: [
+          {
+            id: 'f10-a',
+            letter: 'X',
+            title: 'Las condiciones generales de trabajo, contratos o convenios que regulen las relaciones laborales del personal de base o de confianza, así como los recursos públicos económicos, en especie o donativos, que sean entregados a los sindicatos y ejerzan como recursos públicos;',
+            responseText:
+              'Las condiciones generales de trabajo, contratos o convenios que regulan las relaciones laborales del personal de base y de confianza del Organismo se realiza en forma directa mediante la celebración de un Contrato de Trabajo y no se cuenta con Sindicato.',
+            documents: [
+              {
+                id: 'f10-a-1',
+                title: 'Condiciones Generales de Trabajo (2019)',
+                url: '/images/transparencia/16.-%20CONDICIONES%20GENERALES%20DEL%20TRABAJO/CONDICIONES%20GENERALES%202019.pdf',
+                year: '2019',
+                format: 'PDF',
+              },
+              {
+                id: 'f10-a-2',
+                title: 'Condiciones Generales de Trabajo (2018)',
+                url: '/images/transparencia/16.-%20CONDICIONES%20GENERALES%20DEL%20TRABAJO/CONDICIONES%20DE%20TRABAJO%202018.pdf',
+                year: '2018',
+                format: 'PDF',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'frac-11',
+        roman: 'XI',
+        title: 'Los estudios financiados con recursos públicos;',
+        summary: 'Estudios o investigaciones financiados con recursos públicos del OPD.',
+        incisos: [
+          {
+            id: 'f11-a',
+            letter: 'XI',
+            title: 'Los estudios financiados con recursos públicos;',
+            responseText:
+              'El Organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande Jalisco, no ha financiado estudios a la fecha.',
+            documents: [
+              {
+                id: 'f11-a-1',
+                title: 'Oficio de No Aplicabilidad — Estudios Financiados con Recursos Públicos (2019)',
+                url: '/images/transparencia/17.-%20ESTUDIOS%20FINANCIADOS%20CON%20RECURSOS%20PUBLICOS/ESTUDIOS%202019.pdf',
+                year: '2019',
+                format: 'PDF',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'frac-12',
+        roman: 'XII',
+        title: 'Los ingresos recibidos por cualquier concepto señalando el nombre de los responsables de recibirlos, administrarlos y ejercerlos, así como su destino, indicando el destino de cada uno de ellos;',
+        summary: 'Ingresos recaudados por estacionómetros, responsables oficiales y destino 70% Instituciones de Asistencia Social / 30% H. Ayuntamiento.',
+        incisos: [
+          {
+            id: 'f12-a',
             letter: 'XII',
-            title: 'Los ingresos recibidos por cualquier concepto señalando responsables de recibirlos, administrarlos y ejercerlos, así como su destino.',
+            title: 'Los ingresos recibidos por cualquier concepto señalando el nombre de los responsables de recibirlos, administrarlos y ejercerlos, así como su destino, indicando el destino de cada uno de ellos;',
             responseText:
-              'El OPD recibe ingresos económicos por prestar y administrar el servicio público de Estacionómetros del Municipio conforme a la Ley de Ingresos Municipal, y el destino del ingreso neto es el 70% para Instituciones de Asistencia Social que integran el OPD y el 30% restante al H. Ayuntamiento local para destinarlo a la Asistencia Social (Art. 2 del Ordenamiento Jurídico de Creación).',
-            documents: [],
+              'El Organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande Jalisco, recibe ingresos económicos por prestar y administrar el servicio público de Estacionómetros del Municipio y el cobro es de acuerdo a lo establecido por la Ley de Ingresos Municipal y el destino del ingreso neto es el 70% para Instituciones de Asistencia Social que integran el OPD y el 30% restante se entregara al H. Ayuntamiento local para destinarlo a la Asistencia Social, lo anterior con fundamento en el artículo 2 del Ordenamiento Jurídico para la Creación del Organismo Publico descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande, Jalisco.',
+            documents: [
+              {
+                id: 'f12-a-1',
+                title: 'Ingresos Recibidos y Responsables de Administrarlos y Ejercerlos',
+                url: 'https://gobiernos.info/index.php/s/M07L2R8aH38L4wA',
+                format: 'NUBE',
+              },
+              {
+                id: 'f12-a-2',
+                title: 'Montos Pagados por Concepto de Ayudas a Instituciones de Asistencia Social',
+                url: 'https://gobiernos.info/index.php/s/c6pTz8kLmN2xR4v',
+                format: 'NUBE',
+              },
+              {
+                id: 'f12-a-3',
+                title: 'Instituciones de Asistencia Social Beneficiarias (Asociaciones Civiles)',
+                url: '/images/transparencia/10.-%20INSTITUCIONES%20QUE%20RECIBEN%20RECURSOS%20ECONOMICOS/ASOCIACIONES%20CIVILES.pdf',
+                format: 'PDF',
+              },
+            ],
           },
+        ],
+      },
+      {
+        id: 'frac-13',
+        roman: 'XIII',
+        title: 'El catálogo de disposición y guía de archivo documental; y',
+        summary: 'Catálogo de disposición documental, guía de archivo y lineamientos de conservación de archivos.',
+        incisos: [
           {
-            id: 'f13-14',
-            letter: 'XIII – XIV',
-            title: 'Catálogo de disposición documental y demás información pública conforme a la Ley General de Contabilidad Gubernamental.',
+            id: 'f13-a',
+            letter: 'XIII',
+            title: 'El catálogo de disposición y guía de archivo documental; y',
+            responseText: 'En proceso de actualización',
+            documents: [
+              {
+                id: 'f13-a-1',
+                title: 'Lineamientos para la Organización y Conservación de los Archivos',
+                url: 'http://ciudadguzman.gob.mx/Documentos/Paginas/fa6b1dd3-86a7-45bb-89c8-64f056b569f9/lineamientos-para-la-organizaci%C3%B3n-y-conservaci%C3%B3n-de-los-archivos.pdf',
+                format: 'PDF',
+                secondaryUrl: 'http://ciudadguzman.gob.mx/Documentos/Paginas/fa6b1dd3-86a7-45bb-89c8-64f056b569f9/lineamientos-para-la-organizaci%C3%B3n-y-conservaci%C3%B3n-de-los-archivos.doc',
+                secondaryFormat: 'WORD',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'frac-14',
+        roman: 'XIV',
+        title: 'La demás información pública a que obliguen las disposiciones federales y la Ley General de Contabilidad Gubernamental, así como aquella que se genere por la ejecución del gasto público con recursos federales;',
+        summary: 'Manual de Contabilidad Gubernamental Armonizado, Estados Financieros y Cuenta Pública conforme a la LGCG.',
+        incisos: [
+          {
+            id: 'f14-a',
+            letter: 'XIV',
+            title: 'La demás información pública a que obliguen las disposiciones federales y la Ley General de Contabilidad Gubernamental, así como aquella que se genere por la ejecución del gasto público con recursos federales;',
             responseText:
-              'Fracción XIII: En proceso de actualización. Fracción XIV: El OPD no maneja Recursos Públicos Estatales o Federales; su contabilidad gubernamental se rige por su Manual de Contabilidad Armonizado.',
+              'El Organismo Público Descentralizado de Administración de Estacionómetros para la Asistencia Social del Municipio de Zapotlán el Grande Jalisco, no maneja Recursos Públicos Estatales o Federales.',
             documents: [
               {
                 id: 'f14-1',
@@ -1565,6 +1981,18 @@ export const INITIAL_CMS_STATE: CmsState = {
                 url: '/media/attachments/2025/11/21/manual-de-contabilidad-gubernamental-del-opd-administracion-de-estacionometros.pdf',
                 year: '2025',
                 format: 'PDF',
+              },
+              {
+                id: 'f14-2',
+                title: 'Estados Financieros Armonizados',
+                url: 'https://gobiernos.info/index.php/s/eVmHG0bCqJnoz6n',
+                format: 'NUBE',
+              },
+              {
+                id: 'f14-3',
+                title: 'Cuentas Públicas Anuales',
+                url: 'https://gobiernos.info/index.php/s/gcYe4iTmncIZkkw',
+                format: 'NUBE',
               },
             ],
           },

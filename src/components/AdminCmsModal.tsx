@@ -1,44 +1,48 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   CloudUpload,
-  Database,
   Download,
   ExternalLink,
   FilePlus,
   FolderPlus,
   Layers,
-  LogIn,
   LogOut,
   Palette,
+  Pencil,
   Plus,
   RotateCcw,
   Settings,
   Sliders,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import {
-  User,
+  AdminSession,
+  checkAdminAccountExists,
+  loginAdminWithCredentials,
+  logoutAdminSession,
+  registerFirstAdmin,
   savePortalConfigToFirestore,
-  signInAdminWithGoogle,
-  signOutAdmin,
 } from '../firebase';
 import {
+  Articulo8Inciso,
   CmsState,
   CustomSection,
   DocLink,
   PageId,
   ThemeConfig,
 } from '../types/cms';
-import { THEME_PRESETS } from '../utils/cmsLogic';
+import { resolveDocumentUrl, THEME_PRESETS } from '../utils/cmsLogic';
 
 interface AdminCmsModalProps {
   isOpen: boolean;
   initialTab?: string;
   state: CmsState;
-  currentUser: User | null;
-  lastCloudSync?: { updatedByEmail?: string; updatedAt?: string } | null;
+  adminSession: AdminSession | null;
+  onAdminSessionChange: (session: AdminSession | null) => void;
+  lastCloudSync?: { updatedByUsername?: string; updatedAt?: string } | null;
   onUpdateState: (updater: (prev: CmsState) => CmsState) => void;
   onResetFactory: () => void;
   onClose: () => void;
@@ -48,7 +52,8 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
   isOpen,
   initialTab = 'diseno',
   state,
-  currentUser,
+  adminSession,
+  onAdminSessionChange,
   lastCloudSync,
   onUpdateState,
   onResetFactory,
@@ -59,21 +64,62 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
   const [isSavingCloud, setIsSavingCloud] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
 
+  // Auth / One-time Registration state
+  const [checkingAccount, setCheckingAccount] = useState<boolean>(true);
+  const [adminAccountExists, setAdminAccountExists] = useState<boolean>(true);
+  const [usernameInput, setUsernameInput] = useState<string>('');
+  const [passwordInput, setPasswordInput] = useState<string>('');
+  const [authSubmitting, setAuthSubmitting] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    setCheckingAccount(true);
+    checkAdminAccountExists()
+      .then((exists) => {
+        if (mounted) {
+          setAdminAccountExists(exists);
+          setCheckingAccount(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setCheckingAccount(false);
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   // Document Manager state
-  const [docTargetKind, setDocTargetKind] = useState<'rubro' | 'art8' | 'privacidad'>('rubro');
+  const [docTargetKind, setDocTargetKind] = useState<'rubro' | 'art8' | 'privacidad'>('art8');
   const [selectedRubroId, setSelectedRubroId] = useState<string>(
     state.services.rubros[3]?.id || state.services.rubros[0]?.id || 'rubro-4'
   );
   const [selectedFracId, setSelectedFracId] = useState<string>(
-    state.transparency.fracciones[0]?.id || 'frac-1'
+    state.transparency.fracciones.find((f) => f.roman === 'V')?.id ||
+      state.transparency.fracciones[0]?.id ||
+      'frac-5'
   );
   const [selectedIncisoId, setSelectedIncisoId] = useState<string>(
-    state.transparency.fracciones[0]?.incisos[0]?.id || 'f1-a'
+    state.transparency.fracciones.find((f) => f.roman === 'V')?.incisos[0]?.id ||
+      state.transparency.fracciones[0]?.incisos[0]?.id ||
+      'f5-a'
   );
   const [newDocTitle, setNewDocTitle] = useState('');
   const [newDocUrl, setNewDocUrl] = useState('');
   const [newDocYear, setNewDocYear] = useState('2026');
   const [newDocFormat, setNewDocFormat] = useState<DocLink['format']>('PDF');
+
+  // Inline Document Editing state
+  const [editingDocId, setEditingDocId] = useState<string | null>(null);
+  const [editDocTitle, setEditDocTitle] = useState('');
+  const [editDocUrl, setEditDocUrl] = useState('');
+  const [editDocYear, setEditDocYear] = useState('');
+  const [editDocFormat, setEditDocFormat] = useState<DocLink['format']>('PDF');
+  const [editDocSecondaryUrl, setEditDocSecondaryUrl] = useState('');
+  const [editDocSecondaryFormat, setEditDocSecondaryFormat] = useState<'PDF' | 'WORD' | ''>('');
 
   // New Rubro state
   const [newRubroTitle, setNewRubroTitle] = useState('');
@@ -101,31 +147,49 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
     setTimeout(() => setStatusBanner(null), 4000);
   };
 
-  const handleGoogleLogin = async () => {
-    setCloudError(null);
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthSubmitting(true);
     try {
-      const user = await signInAdminWithGoogle();
-      notify(`Sesión iniciada como ${user.email || 'Administrador'}`);
+      if (!adminAccountExists) {
+        const session = await registerFirstAdmin(usernameInput, passwordInput);
+        setAdminAccountExists(true);
+        onAdminSessionChange(session);
+        setPasswordInput('');
+      } else {
+        const session = await loginAdminWithCredentials(usernameInput, passwordInput);
+        onAdminSessionChange(session);
+        setPasswordInput('');
+      }
     } catch (err) {
-      setCloudError(
-        err instanceof Error
-          ? err.message
-          : 'No fue posible iniciar sesión con Google.'
+      setAuthError(
+        err instanceof Error ? err.message : 'Error de autenticación.'
       );
+    } finally {
+      setAuthSubmitting(false);
     }
   };
 
+  const handleLogout = () => {
+    logoutAdminSession();
+    onAdminSessionChange(null);
+    setUsernameInput('');
+    setPasswordInput('');
+  };
+
   const handleSaveToCloud = async () => {
+    if (!adminSession) return;
     setCloudError(null);
     setIsSavingCloud(true);
     try {
-      await savePortalConfigToFirestore(state);
-      notify('¡Cambios guardados y publicados en Firebase (estacionometros-web)!');
+      await savePortalConfigToFirestore(state, adminSession.username);
+      notify('Cambios guardados.');
     } catch (err) {
       setCloudError(
         err instanceof Error
           ? err.message
-          : 'Error al guardar en Firestore.'
+          : 'Error al guardar cambios.'
       );
     } finally {
       setIsSavingCloud(false);
@@ -178,16 +242,18 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
       }));
       notify(`Documento "${createdDoc.title}" agregado al Rubro seleccionado.`);
     } else if (docTargetKind === 'art8') {
+      const targetFracId = activeFrac?.id || selectedFracId;
+      const targetIncId = activeInciso?.id || selectedIncisoId;
       onUpdateState((prev) => ({
         ...prev,
         transparency: {
           ...prev.transparency,
           fracciones: prev.transparency.fracciones.map((f) =>
-            f.id === selectedFracId
+            f.id === targetFracId
               ? {
                   ...f,
                   incisos: f.incisos.map((inc) =>
-                    inc.id === selectedIncisoId
+                    inc.id === targetIncId
                       ? { ...inc, documents: [...inc.documents, createdDoc] }
                       : inc
                   ),
@@ -196,7 +262,9 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
           ),
         },
       }));
-      notify(`Documento "${createdDoc.title}" agregado al Artículo 8.`);
+      notify(
+        `Documento "${createdDoc.title}" vinculado a Fracción ${activeFrac?.roman || ''} Inciso ${activeInciso?.letter || ''}.`
+      );
     } else {
       onUpdateState((prev) => ({
         ...prev,
@@ -212,6 +280,95 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
     setNewDocUrl('');
   };
 
+  const startEditingDoc = (doc: DocLink) => {
+    setEditingDocId(doc.id);
+    setEditDocTitle(doc.title);
+    setEditDocUrl(doc.url);
+    setEditDocYear(doc.year || '');
+    setEditDocFormat(doc.format);
+    setEditDocSecondaryUrl(doc.secondaryUrl || '');
+    setEditDocSecondaryFormat(doc.secondaryFormat || '');
+  };
+
+  const cancelEditingDoc = () => {
+    setEditingDocId(null);
+    setEditDocTitle('');
+    setEditDocUrl('');
+    setEditDocYear('');
+    setEditDocSecondaryUrl('');
+    setEditDocSecondaryFormat('');
+  };
+
+  const handleSaveEditDoc = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDocId || !editDocTitle.trim() || !editDocUrl.trim()) {
+      notify('El título y la URL del archivo son obligatorios.');
+      return;
+    }
+
+    const applyDocPatch = (d: DocLink): DocLink =>
+      d.id === editingDocId
+        ? {
+            ...d,
+            title: editDocTitle.trim(),
+            url: editDocUrl.trim(),
+            year: editDocYear.trim() || undefined,
+            format: editDocFormat,
+            secondaryUrl: editDocSecondaryUrl.trim() || undefined,
+            secondaryFormat: editDocSecondaryUrl.trim()
+              ? (editDocSecondaryFormat || 'WORD')
+              : undefined,
+          }
+        : d;
+
+    if (docTargetKind === 'art8') {
+      const targetFracId = activeFrac?.id || selectedFracId;
+      const targetIncId = activeInciso?.id || selectedIncisoId;
+      onUpdateState((prev) => ({
+        ...prev,
+        transparency: {
+          ...prev.transparency,
+          fracciones: prev.transparency.fracciones.map((f) =>
+            f.id === targetFracId
+              ? {
+                  ...f,
+                  incisos: f.incisos.map((inc) =>
+                    inc.id === targetIncId
+                      ? { ...inc, documents: inc.documents.map(applyDocPatch) }
+                      : inc
+                  ),
+                }
+              : f
+          ),
+        },
+      }));
+    } else if (docTargetKind === 'rubro') {
+      const targetRubroId = activeRubro?.id || selectedRubroId;
+      onUpdateState((prev) => ({
+        ...prev,
+        services: {
+          ...prev.services,
+          rubros: prev.services.rubros.map((r) =>
+            r.id === targetRubroId
+              ? { ...r, documents: r.documents.map(applyDocPatch) }
+              : r
+          ),
+        },
+      }));
+    } else {
+      onUpdateState((prev) => ({
+        ...prev,
+        transparency: {
+          ...prev.transparency,
+          privacyDocs: prev.transparency.privacyDocs.map(applyDocPatch),
+        },
+      }));
+    }
+
+    setEditingDocId(null);
+    notify('Archivo actualizado correctamente.');
+  };
+
   const handleDeleteRubroDoc = (rubroId: string, docId: string) => {
     onUpdateState((prev) => ({
       ...prev,
@@ -224,7 +381,66 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
         ),
       },
     }));
-    notify('Documento eliminado del rubro.');
+    if (editingDocId === docId) setEditingDocId(null);
+    notify('Archivo eliminado del rubro.');
+  };
+
+  const handleDeleteArt8Doc = (fracId: string, incisoId: string, docId: string) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      transparency: {
+        ...prev.transparency,
+        fracciones: prev.transparency.fracciones.map((f) =>
+          f.id === fracId
+            ? {
+                ...f,
+                incisos: f.incisos.map((inc) =>
+                  inc.id === incisoId
+                    ? { ...inc, documents: inc.documents.filter((d) => d.id !== docId) }
+                    : inc
+                ),
+              }
+            : f
+        ),
+      },
+    }));
+    if (editingDocId === docId) setEditingDocId(null);
+    notify('Archivo eliminado del inciso.');
+  };
+
+  const handleDeletePrivacyDoc = (docId: string) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      transparency: {
+        ...prev.transparency,
+        privacyDocs: prev.transparency.privacyDocs.filter((d) => d.id !== docId),
+      },
+    }));
+    if (editingDocId === docId) setEditingDocId(null);
+    notify('Documento eliminado de Avisos de Privacidad.');
+  };
+
+  const handleUpdateIncisoField = (
+    fracId: string,
+    incisoId: string,
+    patch: Partial<Pick<Articulo8Inciso, 'letter' | 'title' | 'responseText' | 'lastUpdated'>>
+  ) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      transparency: {
+        ...prev.transparency,
+        fracciones: prev.transparency.fracciones.map((f) =>
+          f.id === fracId
+            ? {
+                ...f,
+                incisos: f.incisos.map((inc) =>
+                  inc.id === incisoId ? { ...inc, ...patch } : inc
+                ),
+              }
+            : f
+        ),
+      },
+    }));
   };
 
   const handleCreateRubro = (e: React.FormEvent) => {
@@ -367,9 +583,108 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
     state.transparency.fracciones.find((f) => f.id === selectedFracId) ||
     state.transparency.fracciones[0];
 
+  const activeInciso =
+    activeFrac?.incisos.find((inc) => inc.id === selectedIncisoId) ||
+    activeFrac?.incisos[0];
+
   const activeCustomSec =
     state.customSections.find((s) => s.id === selectedCustomSecId) ||
     state.customSections[0];
+
+  if (!adminSession) {
+    if (checkingAccount) {
+      return (
+        <div className="flex min-h-[80vh] items-center justify-center px-4">
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+            Cargando...
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex min-h-[85vh] items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-6 flex flex-col items-center text-center">
+            <img
+              src="/official/logo-opd.png"
+              alt="OPD Estacionómetros Zapotlán"
+              className="mb-4 h-10 w-auto object-contain"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = 'none';
+              }}
+            />
+            <h1
+              id="cms-admin-title"
+              className="text-xl font-bold text-slate-900 dark:text-slate-100"
+            >
+              {adminAccountExists ? 'Iniciar Sesión' : 'Registrar Administrador'}
+            </h1>
+          </div>
+
+          <form onSubmit={handleAuthSubmit} className="space-y-4" noValidate>
+            <div>
+              <label
+                htmlFor="admin-username"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Usuario
+              </label>
+              <input
+                id="admin-username"
+                type="text"
+                required
+                autoFocus
+                autoComplete="username"
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B2447] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Contraseña
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                required
+                autoComplete={adminAccountExists ? 'current-password' : 'new-password'}
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B2447] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              />
+            </div>
+
+            {authError && (
+              <p
+                role="alert"
+                className="rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300"
+              >
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              className="w-full rounded-lg bg-[#0B2447] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#163a6c] disabled:opacity-50"
+            >
+              {authSubmitting
+                ? 'Procesando...'
+                : adminAccountExists
+                  ? 'Iniciar Sesión'
+                  : 'Registrar'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -377,19 +692,20 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
       aria-labelledby="cms-admin-title"
     >
       <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
-        {/* Top Bar (/admin exclusive header) */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-[#0B2447] px-6 py-5 text-white">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-orange-300 uppercase">
-              <Sliders className="h-3.5 w-3.5" />
-              <span>RUTA EXCLUSIVA /ADMIN · PROYECTO FIREBASE: ESTACIONOMETROS-WEB</span>
-            </div>
-            <h1 id="cms-admin-title" className="font-display-cms mt-1 text-xl font-bold sm:text-2xl">
-              Panel de Control Administrativo, Diseño y Transparencia
+        {/* Top Bar (/admin authenticated header) */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-[#0B2447] px-6 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <h1 id="cms-admin-title" className="font-display-cms text-lg font-bold sm:text-xl">
+              Panel de Administración
             </h1>
-            <p className="mt-0.5 text-xs text-slate-300">
-              Esta sección es privada para administración (`/admin`). En el sitio público (`/`, `/servicios`, `/transparencia`) no aparece ningún botón de edición.
-            </p>
+            <span className="rounded bg-white/15 px-2.5 py-0.5 text-xs font-medium text-white">
+              {adminSession.username}
+            </span>
+            {lastCloudSync?.updatedAt && (
+              <span className="hidden text-xs text-slate-300 sm:inline">
+                ({lastCloudSync.updatedAt})
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -402,81 +718,34 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
                 {statusBanner}
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={handleSaveToCloud}
+              disabled={isSavingCloud}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F43F0C] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#d93507] disabled:opacity-50"
+            >
+              <CloudUpload className="h-4 w-4" />
+              <span>{isSavingCloud ? 'Guardando...' : 'Guardar Cambios'}</span>
+            </button>
+
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              <span>Ver Sitio Público (/)</span>
+              <span>Ver Sitio</span>
             </button>
-          </div>
-        </div>
 
-        {/* Firebase Firestore Real-Time Connection & Publish Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-950">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-              <Database className="h-3.5 w-3.5" />
-              <span>Firebase: estacionometros-web</span>
-            </span>
-
-            {lastCloudSync?.updatedAt && (
-              <span className="text-slate-600 dark:text-slate-400">
-                Última sincronización en la nube:{' '}
-                <strong className="font-mono-cms text-slate-900 dark:text-white">
-                  {lastCloudSync.updatedAt}
-                </strong>
-                {lastCloudSync.updatedByEmail ? ` (${lastCloudSync.updatedByEmail})` : ''}
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {currentUser ? (
-              <>
-                <span className="text-xs text-slate-600 dark:text-slate-300">
-                  Admin: <strong className="font-bold text-slate-900 dark:text-white">{currentUser.email}</strong>
-                </span>
-
-                <button
-                  type="button"
-                  onClick={handleSaveToCloud}
-                  disabled={isSavingCloud}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F43F0C] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#d93507] disabled:opacity-50"
-                >
-                  <CloudUpload className="h-4 w-4" />
-                  <span>
-                    {isSavingCloud
-                      ? 'Guardando en Firebase...'
-                      : 'Guardar y Publicar en Firebase'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => signOutAdmin()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Cerrar sesión</span>
-                </button>
-              </>
-            ) : (
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-xs text-slate-600 dark:text-slate-400">
-                  Inicia sesión con tu cuenta de Google autorizada para guardar cambios en Firestore:
-                </span>
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2447] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#163a6c]"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span>Iniciar sesión con Google</span>
-                </button>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Cerrar Sesión</span>
+            </button>
           </div>
         </div>
 
@@ -517,15 +786,6 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
                 );
               })}
             </nav>
-
-            <div className="mt-6 hidden border-t border-slate-200 pt-4 text-[11px] leading-relaxed text-slate-500 md:block dark:border-slate-800 dark:text-slate-400">
-              <p className="font-semibold text-slate-700 dark:text-slate-300">
-                Base de Datos Real Activa
-              </p>
-              <p className="mt-1">
-                Conectado al proyecto <strong>estacionometros-web</strong> en Firebase Firestore. Haz clic en <strong>&ldquo;Guardar y Publicar en Firebase&rdquo;</strong> para publicar tus cambios a todos los visitantes.
-              </p>
-            </div>
           </aside>
 
           {/* Main Tab Content */}
@@ -1086,52 +1346,379 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
               <div className="space-y-8">
                 <div>
                   <h3 className="font-display-cms text-lg font-semibold">
-                    Gestor Documental de Transparencia (26 Rubros, Artículo 8 y Privacidad)
+                    Gestor Documental de Transparencia (Artículo 8, 26 Rubros y Privacidad)
                   </h3>
                   <p className="mt-1 text-xs text-stone-500">
-                    Publica nuevos archivos PDF, documentos Word o enlaces de nube en cualquiera de los 26 rubros o fracciones del Artículo 8.
+                    Consulta, abre, edita, elimina o vincula nuevos archivos PDF, documentos Word y enlaces en cualquier inciso del Artículo 8, rubro de servicios o aviso de privacidad.
                   </p>
                 </div>
 
-                {/* Add Document Form */}
-                <form
-                  onSubmit={handleAddDocument}
-                  className="space-y-4 rounded-lg border border-stone-200 bg-stone-50/70 p-5 dark:border-stone-800 dark:bg-stone-950/60"
-                >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-xs font-semibold uppercase text-emerald-900 dark:text-emerald-400">
-                      Destino del Documento:
-                    </span>
-                    {(['rubro', 'art8', 'privacidad'] as const).map((kind) => (
-                      <button
-                        key={kind}
-                        type="button"
-                        onClick={() => setDocTargetKind(kind)}
-                        className={`rounded-md px-3 py-1 text-xs font-medium ${
-                          docTargetKind === kind
-                            ? 'bg-emerald-900 text-white'
-                            : 'bg-white text-stone-700 border border-stone-300 dark:bg-stone-900 dark:text-stone-300 dark:border-stone-700'
-                        }`}
-                      >
-                        {kind === 'rubro'
-                          ? '26 Rubros de Servicios/Finanzas'
-                          : kind === 'art8'
-                          ? 'Artículo 8 (Fracciones I–XIV)'
-                          : 'Avisos de Privacidad'}
-                      </button>
-                    ))}
-                  </div>
+                {/* Category Selector Tabs */}
+                <div className="flex flex-wrap items-center gap-2.5 border-b border-stone-200 pb-4 dark:border-stone-800">
+                  <span className="text-xs font-semibold uppercase text-emerald-900 dark:text-emerald-400">
+                    Sección a gestionar:
+                  </span>
+                  {(['art8', 'rubro', 'privacidad'] as const).map((kind) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      onClick={() => {
+                        setDocTargetKind(kind);
+                        cancelEditingDoc();
+                      }}
+                      className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+                        docTargetKind === kind
+                          ? 'bg-[#0B2447] text-white shadow-xs'
+                          : 'bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 dark:bg-stone-900 dark:text-stone-300 dark:border-stone-700'
+                      }`}
+                    >
+                      {kind === 'art8'
+                        ? 'Artículo 8 (Fracciones I–XIV e Incisos)'
+                        : kind === 'rubro'
+                        ? '26 Rubros de Servicios/Finanzas'
+                        : 'Avisos de Privacidad'}
+                    </button>
+                  ))}
+                </div>
 
-                  {docTargetKind === 'rubro' && (
-                    <div>
-                      <label htmlFor="select-target-rubro" className="block text-xs font-medium">
+                {/* =========================================================
+                    1. GESTIÓN DE ARTÍCULO 8 (FRACCIONES E INCISOS)
+                   ========================================================= */}
+                {docTargetKind === 'art8' && activeFrac && activeInciso && (
+                  <div className="space-y-6">
+                    {/* Selectors for Fracción & Inciso */}
+                    <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-5 space-y-4 dark:border-stone-800 dark:bg-stone-950/60">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="select-target-frac" className="block text-xs font-bold text-stone-800 dark:text-stone-200">
+                            1. Seleccionar Fracción del Artículo 8
+                          </label>
+                          <select
+                            id="select-target-frac"
+                            value={activeFrac.id}
+                            onChange={(e) => {
+                              const fId = e.target.value;
+                              setSelectedFracId(fId);
+                              cancelEditingDoc();
+                              const found = state.transparency.fracciones.find((f) => f.id === fId);
+                              if (found?.incisos[0]) setSelectedIncisoId(found.incisos[0].id);
+                            }}
+                            className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-xs font-medium dark:border-stone-700 dark:bg-stone-900"
+                          >
+                            {state.transparency.fracciones.map((f) => {
+                              const fracDocsCount = f.incisos.reduce((sum, i) => sum + i.documents.length, 0);
+                              return (
+                                <option key={f.id} value={f.id}>
+                                  Fracción {f.roman} — {f.title.slice(0, 65)} ({f.incisos.length} incisos · {fracDocsCount} archivos)
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label htmlFor="select-target-inciso" className="block text-xs font-bold text-stone-800 dark:text-stone-200">
+                            2. Seleccionar Inciso
+                          </label>
+                          <select
+                            id="select-target-inciso"
+                            value={activeInciso.id}
+                            onChange={(e) => {
+                              setSelectedIncisoId(e.target.value);
+                              cancelEditingDoc();
+                            }}
+                            className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-xs font-medium dark:border-stone-700 dark:bg-stone-900"
+                          >
+                            {activeFrac.incisos.map((inc) => (
+                              <option key={inc.id} value={inc.id}>
+                                {inc.letter} {inc.title.slice(0, 58)} ({inc.documents.length}{' '}
+                                {inc.documents.length === 1 ? 'archivo' : 'archivos'})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Quick-jump bar of all incisos in the selected Fracción */}
+                      <div className="pt-1">
+                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                          Acceso rápido a incisos de la Fracción {activeFrac.roman} (resaltados los que tienen archivos):
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {activeFrac.incisos.map((inc) => {
+                            const isSelected = inc.id === activeInciso.id;
+                            const hasDocs = inc.documents.length > 0;
+                            return (
+                              <button
+                                key={inc.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedIncisoId(inc.id);
+                                  cancelEditingDoc();
+                                }}
+                                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
+                                  isSelected
+                                    ? 'bg-[#F43F0C] text-white shadow-xs'
+                                    : hasDocs
+                                    ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+                                    : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 dark:bg-stone-900 dark:text-stone-300 dark:border-stone-800'
+                                }`}
+                              >
+                                <span>{inc.letter}</span>
+                                {hasDocs && (
+                                  <span
+                                    className={`rounded px-1 text-[10px] ${
+                                      isSelected
+                                        ? 'bg-white/25 text-white'
+                                        : 'bg-emerald-700 text-white'
+                                    }`}
+                                  >
+                                    {inc.documents.length}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Linked Documents List for Active Inciso (View, Edit, Delete) */}
+                    <div className="rounded-xl border border-stone-200 bg-white p-5 space-y-4 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
+                        <div>
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#F43F0C]">
+                            Fracción {activeFrac.roman} · Inciso {activeInciso.letter}
+                          </span>
+                          <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                            Archivos y Enlaces Vinculados a este Inciso ({activeInciso.documents.length})
+                          </h4>
+                        </div>
+                      </div>
+
+                      {activeInciso.documents.length === 0 ? (
+                        <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 p-4 text-center text-xs text-stone-500 dark:border-stone-700 dark:bg-stone-950/50">
+                          No hay archivos vinculados actualmente al inciso <strong>{activeInciso.letter}</strong>. Puedes vincular uno usando el formulario de abajo.
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-stone-200 rounded-lg border border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+                          {activeInciso.documents.map((d) => {
+                            const isEditingThis = editingDocId === d.id;
+                            const resolvedHref = resolveDocumentUrl(d.url, state.theme.baseAssetDomain);
+                            return (
+                              <div key={d.id} className="p-4 space-y-3">
+                                {!isEditingThis ? (
+                                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span className="rounded bg-stone-100 px-2 py-0.5 font-mono-cms text-[10px] font-bold text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                                          {d.format}
+                                        </span>
+                                        {d.year && (
+                                          <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono-cms text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                                            Año {d.year}
+                                          </span>
+                                        )}
+                                        <p className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                                          {d.title}
+                                        </p>
+                                      </div>
+                                      <p className="font-mono-cms text-[11px] text-stone-500 break-all">
+                                        {d.url}
+                                      </p>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                      <a
+                                        href={resolvedHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+                                      >
+                                        <ExternalLink className="h-3.5 w-3.5" />
+                                        <span>Abrir</span>
+                                      </a>
+                                      <button
+                                        type="button"
+                                        onClick={() => startEditingDoc(d)}
+                                        className="inline-flex items-center gap-1 rounded-md bg-[#0B2447] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#163a6c]"
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                        <span>Editar</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleDeleteArt8Doc(activeFrac.id, activeInciso.id, d.id)
+                                        }
+                                        aria-label={`Eliminar documento ${d.title}`}
+                                        className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                        <span>Eliminar</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <form
+                                    onSubmit={handleSaveEditDoc}
+                                    className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-3.5 dark:border-blue-900/50 dark:bg-blue-950/20"
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-xs font-bold text-[#0B2447] dark:text-blue-300">
+                                        Editando archivo: {d.title}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={cancelEditingDoc}
+                                        className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-stone-800"
+                                      >
+                                        <X className="h-3.5 w-3.5" />
+                                        <span>Cancelar</span>
+                                      </button>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                                      <div className="sm:col-span-2">
+                                        <label className="block text-[11px] font-semibold">
+                                          Título del Documento *
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={editDocTitle}
+                                          onChange={(e) => setEditDocTitle(e.target.value)}
+                                          className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-900"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-[11px] font-semibold">
+                                          Año / Ejercicio
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={editDocYear}
+                                          onChange={(e) => setEditDocYear(e.target.value)}
+                                          className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1.5 font-mono-cms text-xs dark:border-stone-700 dark:bg-stone-900"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-[11px] font-semibold">
+                                          Formato
+                                        </label>
+                                        <select
+                                          value={editDocFormat}
+                                          onChange={(e) =>
+                                            setEditDocFormat(e.target.value as DocLink['format'])
+                                          }
+                                          className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-900"
+                                        >
+                                          <option value="PDF">PDF</option>
+                                          <option value="WORD">WORD</option>
+                                          <option value="NUBE">NUBE (Gobiernos.info)</option>
+                                          <option value="ENLACE">ENLACE WEB</option>
+                                        </select>
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <label className="block text-[11px] font-semibold">
+                                        URL o Ruta del Archivo *
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={editDocUrl}
+                                        onChange={(e) => setEditDocUrl(e.target.value)}
+                                        className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1.5 font-mono-cms text-xs dark:border-stone-700 dark:bg-stone-900"
+                                      />
+                                    </div>
+                                    <div className="flex items-center gap-2 pt-1">
+                                      <button
+                                        type="submit"
+                                        className="inline-flex items-center gap-1.5 rounded-md bg-emerald-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                                      >
+                                        <Check className="h-3.5 w-3.5" />
+                                        <span>Guardar Cambios del Archivo</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={cancelEditingDoc}
+                                        className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300"
+                                      >
+                                        Cancelar
+                                      </button>
+                                    </div>
+                                  </form>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Editable Inciso Title & Official Response Text / Description */}
+                      <div className="mt-4 space-y-3 border-t border-stone-200 pt-4 dark:border-stone-800">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                          Texto y Descripción Oficial del Inciso {activeInciso.letter}
+                        </h5>
+                        <div>
+                          <label
+                            htmlFor="edit-inciso-title"
+                            className="block text-xs font-medium text-stone-700 dark:text-stone-300"
+                          >
+                            Título del Inciso ({activeInciso.letter})
+                          </label>
+                          <input
+                            id="edit-inciso-title"
+                            type="text"
+                            value={activeInciso.title}
+                            onChange={(e) =>
+                              handleUpdateIncisoField(activeFrac.id, activeInciso.id, {
+                                title: e.target.value,
+                              })
+                            }
+                            className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-950"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="edit-inciso-response"
+                            className="block text-xs font-medium text-stone-700 dark:text-stone-300"
+                          >
+                            Descripción / Respuesta Oficial del Inciso
+                          </label>
+                          <textarea
+                            id="edit-inciso-response"
+                            rows={3}
+                            value={activeInciso.responseText || ''}
+                            onChange={(e) =>
+                              handleUpdateIncisoField(activeFrac.id, activeInciso.id, {
+                                responseText: e.target.value,
+                              })
+                            }
+                            placeholder="Ej. Este inciso no aplica para este Organismo Público Descentralizado..."
+                            className="mt-1 w-full rounded-md border border-stone-300 bg-white p-2.5 text-xs leading-relaxed dark:border-stone-700 dark:bg-stone-950"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* =========================================================
+                    2. GESTIÓN DE 26 RUBROS DE SERVICIOS / FINANZAS
+                   ========================================================= */}
+                {docTargetKind === 'rubro' && activeRubro && (
+                  <div className="space-y-5">
+                    <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-4 dark:border-stone-800 dark:bg-stone-950/60">
+                      <label htmlFor="select-target-rubro" className="block text-xs font-bold text-stone-800 dark:text-stone-200">
                         Seleccionar Rubro (1 al {state.services.rubros.length})
                       </label>
                       <select
                         id="select-target-rubro"
-                        value={selectedRubroId}
-                        onChange={(e) => setSelectedRubroId(e.target.value)}
-                        className="mt-1 w-full rounded border border-stone-300 bg-white px-3 py-2 text-xs dark:border-stone-700 dark:bg-stone-900"
+                        value={activeRubro.id}
+                        onChange={(e) => {
+                          setSelectedRubroId(e.target.value);
+                          cancelEditingDoc();
+                        }}
+                        className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-xs font-medium dark:border-stone-700 dark:bg-stone-900"
                       >
                         {state.services.rubros.map((r) => (
                           <option key={r.id} value={r.id}>
@@ -1140,51 +1727,250 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
                         ))}
                       </select>
                     </div>
-                  )}
 
-                  {docTargetKind === 'art8' && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="select-target-frac" className="block text-xs font-medium">
-                          Fracción del Artículo 8
-                        </label>
-                        <select
-                          id="select-target-frac"
-                          value={selectedFracId}
-                          onChange={(e) => {
-                            const fId = e.target.value;
-                            setSelectedFracId(fId);
-                            const found = state.transparency.fracciones.find((f) => f.id === fId);
-                            if (found?.incisos[0]) setSelectedIncisoId(found.incisos[0].id);
-                          }}
-                          className="mt-1 w-full rounded border border-stone-300 bg-white px-3 py-2 text-xs dark:border-stone-700 dark:bg-stone-900"
-                        >
-                          {state.transparency.fracciones.map((f) => (
-                            <option key={f.id} value={f.id}>
-                              Fracción {f.roman} — {f.title}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label htmlFor="select-target-inciso" className="block text-xs font-medium">
-                          Inciso
-                        </label>
-                        <select
-                          id="select-target-inciso"
-                          value={selectedIncisoId}
-                          onChange={(e) => setSelectedIncisoId(e.target.value)}
-                          className="mt-1 w-full rounded border border-stone-300 bg-white px-3 py-2 text-xs dark:border-stone-700 dark:bg-stone-900"
-                        >
-                          {activeFrac?.incisos.map((inc) => (
-                            <option key={inc.id} value={inc.id}>
-                              {inc.letter} {inc.title.slice(0, 65)}
-                            </option>
-                          ))}
-                        </select>
+                    <div className="rounded-xl border border-stone-200 bg-white p-5 space-y-4 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+                      <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                        Archivos en {activeRubro.number}.- {activeRubro.title} ({activeRubro.documents.length})
+                      </h4>
+
+                      <div className="max-h-96 divide-y divide-stone-200 overflow-y-auto rounded-lg border border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+                        {activeRubro.documents.map((d) => {
+                          const isEditingThis = editingDocId === d.id;
+                          const resolvedHref = resolveDocumentUrl(d.url, state.theme.baseAssetDomain);
+                          return (
+                            <div key={d.id} className="p-3.5">
+                              {!isEditingThis ? (
+                                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                                      {d.title}
+                                    </p>
+                                    <p className="font-mono-cms text-[11px] text-stone-500 break-all">
+                                      {d.format} {d.year ? `· ${d.year}` : ''} · {d.url}
+                                    </p>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    <a
+                                      href={resolvedHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+                                    >
+                                      <ExternalLink className="h-3.5 w-3.5" />
+                                      <span>Abrir</span>
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={() => startEditingDoc(d)}
+                                      className="inline-flex items-center gap-1 rounded-md bg-[#0B2447] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#163a6c]"
+                                    >
+                                      <Pencil className="h-3.5 w-3.5" />
+                                      <span>Editar</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteRubroDoc(activeRubro.id, d.id)}
+                                      aria-label={`Eliminar documento ${d.title}`}
+                                      className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                      <span>Eliminar</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <form
+                                  onSubmit={handleSaveEditDoc}
+                                  className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-3 dark:border-blue-900/50 dark:bg-blue-950/20"
+                                >
+                                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-4">
+                                    <div className="sm:col-span-2">
+                                      <label className="block text-[11px] font-semibold">Título *</label>
+                                      <input
+                                        type="text"
+                                        value={editDocTitle}
+                                        onChange={(e) => setEditDocTitle(e.target.value)}
+                                        className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1 text-xs dark:border-stone-700 dark:bg-stone-900"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="block text-[11px] font-semibold">Año</label>
+                                      <input
+                                        type="text"
+                                        value={editDocYear}
+                                        onChange={(e) => setEditDocYear(e.target.value)}
+                                        className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1 font-mono-cms text-xs dark:border-stone-700 dark:bg-stone-900"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="block text-[11px] font-semibold">Formato</label>
+                                      <select
+                                        value={editDocFormat}
+                                        onChange={(e) =>
+                                          setEditDocFormat(e.target.value as DocLink['format'])
+                                        }
+                                        className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1 text-xs dark:border-stone-700 dark:bg-stone-900"
+                                      >
+                                        <option value="PDF">PDF</option>
+                                        <option value="WORD">WORD</option>
+                                        <option value="NUBE">NUBE</option>
+                                        <option value="ENLACE">ENLACE</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <label className="block text-[11px] font-semibold">URL *</label>
+                                    <input
+                                      type="text"
+                                      value={editDocUrl}
+                                      onChange={(e) => setEditDocUrl(e.target.value)}
+                                      className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1 font-mono-cms text-xs dark:border-stone-700 dark:bg-stone-900"
+                                    />
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="submit"
+                                      className="inline-flex items-center gap-1 rounded bg-emerald-800 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700"
+                                    >
+                                      <Check className="h-3.5 w-3.5" />
+                                      <span>Guardar</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={cancelEditingDoc}
+                                      className="rounded border border-stone-300 bg-white px-2.5 py-1 text-xs text-stone-700"
+                                    >
+                                      Cancelar
+                                    </button>
+                                  </div>
+                                </form>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
-                  )}
+                  </div>
+                )}
+
+                {/* =========================================================
+                    3. GESTIÓN DE AVISOS DE PRIVACIDAD
+                   ========================================================= */}
+                {docTargetKind === 'privacidad' && (
+                  <div className="rounded-xl border border-stone-200 bg-white p-5 space-y-4 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+                    <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                      Documentos en Avisos de Privacidad ({state.transparency.privacyDocs.length})
+                    </h4>
+                    <div className="divide-y divide-stone-200 rounded-lg border border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+                      {state.transparency.privacyDocs.map((d) => {
+                        const isEditingThis = editingDocId === d.id;
+                        const resolvedHref = resolveDocumentUrl(d.url, state.theme.baseAssetDomain);
+                        return (
+                          <div key={d.id} className="p-3.5">
+                            {!isEditingThis ? (
+                              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                                    {d.title}
+                                  </p>
+                                  <p className="font-mono-cms text-[11px] text-stone-500 break-all">
+                                    {d.format} · {d.url}
+                                  </p>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                  <a
+                                    href={resolvedHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+                                  >
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                    <span>Abrir</span>
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditingDoc(d)}
+                                    className="inline-flex items-center gap-1 rounded-md bg-[#0B2447] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#163a6c]"
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" />
+                                    <span>Editar</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeletePrivacyDoc(d.id)}
+                                    aria-label={`Eliminar documento ${d.title}`}
+                                    className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <span>Eliminar</span>
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <form
+                                onSubmit={handleSaveEditDoc}
+                                className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-3 dark:border-blue-900/50 dark:bg-blue-950/20"
+                              >
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                  <div>
+                                    <label className="block text-[11px] font-semibold">Título *</label>
+                                    <input
+                                      type="text"
+                                      value={editDocTitle}
+                                      onChange={(e) => setEditDocTitle(e.target.value)}
+                                      className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1 text-xs dark:border-stone-700 dark:bg-stone-900"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-[11px] font-semibold">URL *</label>
+                                    <input
+                                      type="text"
+                                      value={editDocUrl}
+                                      onChange={(e) => setEditDocUrl(e.target.value)}
+                                      className="mt-1 w-full rounded border border-stone-300 bg-white px-2.5 py-1 font-mono-cms text-xs dark:border-stone-700 dark:bg-stone-900"
+                                    />
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="submit"
+                                    className="inline-flex items-center gap-1 rounded bg-emerald-800 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700"
+                                  >
+                                    <Check className="h-3.5 w-3.5" />
+                                    <span>Guardar</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={cancelEditingDoc}
+                                    className="rounded border border-stone-300 bg-white px-2.5 py-1 text-xs text-stone-700"
+                                  >
+                                    Cancelar
+                                  </button>
+                                </div>
+                              </form>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* =========================================================
+                    FORMULARIO PARA AGREGAR / VINCULAR NUEVO ARCHIVO
+                   ========================================================= */}
+                <form
+                  onSubmit={handleAddDocument}
+                  className="space-y-4 rounded-xl border border-stone-200 bg-stone-50/70 p-5 dark:border-stone-800 dark:bg-stone-950/60"
+                >
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-400">
+                    + Vincular Nuevo Archivo a{' '}
+                    {docTargetKind === 'art8'
+                      ? `Fracción ${activeFrac?.roman || ''} · Inciso ${activeInciso?.letter || ''}`
+                      : docTargetKind === 'rubro'
+                      ? `Rubro ${activeRubro?.number || ''}.- ${activeRubro?.title || ''}`
+                      : 'Avisos de Privacidad'}
+                  </h4>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                     <div className="sm:col-span-2">
@@ -1196,7 +1982,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
                         type="text"
                         value={newDocTitle}
                         onChange={(e) => setNewDocTitle(e.target.value)}
-                        placeholder="Ej. INGRESOS Y EGRESOS POR CAPÍTULO 2026"
+                        placeholder="Ej. PRESUPUESTO DE EGRESOS 2026"
                         className="mt-1 w-full rounded border border-stone-300 bg-white px-3 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-900"
                       />
                     </div>
@@ -1247,77 +2033,47 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800"
                   >
                     <FilePlus className="h-3.5 w-3.5" />
                     <span>Agregar Documento al Portal</span>
                   </button>
                 </form>
 
-                {/* List of Documents in Active Rubro */}
-                {docTargetKind === 'rubro' && activeRubro && (
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-semibold uppercase text-stone-500">
-                      Archivos en {activeRubro.number}.- {activeRubro.title} ({activeRubro.documents.length})
-                    </h4>
-                    <div className="max-h-60 divide-y divide-stone-200 overflow-y-auto rounded-lg border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
-                      {activeRubro.documents.map((d) => (
-                        <div
-                          key={d.id}
-                          className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="font-semibold truncate">{d.title}</p>
-                            <p className="font-mono-cms text-[11px] text-stone-500 truncate">
-                              {d.format} {d.year ? `· ${d.year}` : ''} · {d.url}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteRubroDoc(activeRubro.id, d.id)}
-                            aria-label={`Eliminar documento ${d.title}`}
-                            className="rounded p-1 text-red-700 hover:bg-red-50 dark:text-red-400"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Create a Brand New Rubro */}
-                <form
-                  onSubmit={handleCreateRubro}
-                  className="space-y-3 rounded-lg border border-stone-200 p-4 dark:border-stone-800"
-                >
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase text-stone-500">
-                    <FolderPlus className="h-4 w-4" />
-                    <span>Crear Nuevo Rubro Documental (Rubro {state.services.rubros.length + 1})</span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <input
-                      type="text"
-                      placeholder="Nombre del nuevo Rubro (ej. LICITACIONES Y ADQUISICIONES)"
-                      value={newRubroTitle}
-                      onChange={(e) => setNewRubroTitle(e.target.value)}
-                      className="rounded border border-stone-300 px-3 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-950"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Descripción breve"
-                      value={newRubroDesc}
-                      onChange={(e) => setNewRubroDesc(e.target.value)}
-                      className="rounded border border-stone-300 px-3 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-950"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="rounded-md bg-stone-900 px-4 py-1.5 text-xs font-medium text-white dark:bg-stone-100 dark:text-stone-900"
+                {/* Create a Brand New Rubro (when in rubro mode) */}
+                {docTargetKind === 'rubro' && (
+                  <form
+                    onSubmit={handleCreateRubro}
+                    className="space-y-3 rounded-lg border border-stone-200 p-4 dark:border-stone-800"
                   >
-                    Crear Rubro {state.services.rubros.length + 1}
-                  </button>
-                </form>
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase text-stone-500">
+                      <FolderPlus className="h-4 w-4" />
+                      <span>Crear Nuevo Rubro Documental (Rubro {state.services.rubros.length + 1})</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        placeholder="Nombre del nuevo Rubro (ej. LICITACIONES Y ADQUISICIONES)"
+                        value={newRubroTitle}
+                        onChange={(e) => setNewRubroTitle(e.target.value)}
+                        className="rounded border border-stone-300 px-3 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-950"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Descripción breve"
+                        value={newRubroDesc}
+                        onChange={(e) => setNewRubroDesc(e.target.value)}
+                        className="rounded border border-stone-300 px-3 py-1.5 text-xs dark:border-stone-700 dark:bg-stone-950"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="rounded-md bg-stone-900 px-4 py-1.5 text-xs font-medium text-white dark:bg-stone-100 dark:text-stone-900"
+                    >
+                      Crear Rubro {state.services.rubros.length + 1}
+                    </button>
+                  </form>
+                )}
               </div>
             )}
 

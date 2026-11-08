@@ -656,15 +656,21 @@ export const ServiciosView: React.FC<ServiciosViewProps> = ({
                                   <FileText className="h-4 w-4 shrink-0 text-[#2E4369] dark:text-orange-400" />
                                   <div className="min-w-0 flex-1">
                                     <p className="truncate font-bold">{doc.title}</p>
-                                    <p className="text-[11px] font-normal text-slate-500">
-                                      <span>Formato {doc.format}</span>
-                                      {doc.year && (
-                                        <>
-                                          <span aria-hidden="true"> · </span>
-                                          <span className="tabular-nums">Año {doc.year}</span>
-                                        </>
-                                      )}
-                                    </p>
+                                    {(doc.format !== 'NUBE' || doc.year) && (
+                                      <p className="text-[11px] font-normal text-slate-500">
+                                        {doc.format !== 'NUBE' && (
+                                          <span>Formato {doc.format}</span>
+                                        )}
+                                        {doc.year && (
+                                          <>
+                                            {doc.format !== 'NUBE' && (
+                                              <span aria-hidden="true"> · </span>
+                                            )}
+                                            <span className="tabular-nums">Año {doc.year}</span>
+                                          </>
+                                        )}
+                                      </p>
+                                    )}
                                   </div>
                                 </a>
 

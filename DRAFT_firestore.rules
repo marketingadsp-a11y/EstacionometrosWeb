@@ -20,33 +20,16 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
-    function isBootstrappedAdmin() {
-      return isVerifiedUser() && (
-        request.auth.token.email == 'CRMoranB@gmail.com' ||
-        request.auth.token.email == 'crmoranb@gmail.com'
-      );
-    }
-
-    function isAdmin() {
-      return isBootstrappedAdmin() || (
-        isVerifiedUser() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+    function hasRegisteredAdmin(username) {
+      return exists(/databases/$(database)/documents/admin_accounts/primary)
+        && get(/databases/$(database)/documents/admin_accounts/primary).data.username == username;
     }
 
     // Validation Blueprint for PortalConfig (from firebase-blueprint.json)
     function isValidPortalConfig(data) {
       return data.keys().hasAll([
           'version',
-          'updatedByUid',
+          'updatedByUsername',
           'institution',
           'contact',
           'theme',
@@ -59,8 +42,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'version',
-          'updatedByUid',
-          'updatedByEmail',
+          'updatedByUsername',
           'institution',
           'contact',
           'theme',
@@ -74,12 +56,10 @@ service cloud.firestore {
         && data.version is string
         && data.version.size() >= 1
         && data.version.size() <= 32
-        && data.updatedByUid is string
-        && data.updatedByUid.size() >= 1
-        && data.updatedByUid.size() <= 128
-        && data.updatedByUid.matches('^[a-zA-Z0-9_\\-]+$')
-        && data.updatedByUid == request.auth.uid
-        && (!('updatedByEmail' in data) || (data.updatedByEmail is string && data.updatedByEmail.size() <= 256))
+        && data.updatedByUsername is string
+        && data.updatedByUsername.size() >= 3
+        && data.updatedByUsername.size() <= 64
+        && data.updatedByUsername.matches('^[a-zA-Z0-9_.\\-@]+$')
         && data.institution is map
         && data.institution.size() >= 1
         && data.institution.size() <= 35
@@ -105,19 +85,21 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // Validation Blueprint for AdminRole (from firebase-blueprint.json)
-    function isValidAdminRole(data, adminId) {
-      return data.keys().hasAll(['uid', 'role', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'role', 'createdAt', 'updatedAt'])
-        && data.uid is string
-        && data.uid.size() >= 1
-        && data.uid.size() <= 128
-        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
-        && data.uid == adminId
-        && data.role is string
-        && data.role.size() >= 1
-        && data.role.size() <= 32
-        && data.role == 'admin'
+    // Validation Blueprint for AdminAccount (from firebase-blueprint.json)
+    function isValidAdminAccount(data) {
+      return data.keys().hasAll(['username', 'passwordHash', 'salt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['username', 'passwordHash', 'salt', 'createdAt', 'updatedAt'])
+        && data.username is string
+        && data.username.size() >= 3
+        && data.username.size() <= 64
+        && data.username.matches('^[a-zA-Z0-9_.\\-@]+$')
+        && data.passwordHash is string
+        && data.passwordHash.size() == 64
+        && data.passwordHash.matches('^[a-f0-9]{64}$')
+        && data.salt is string
+        && data.salt.size() >= 16
+        && data.salt.size() <= 64
+        && data.salt.matches('^[a-f0-9]+$')
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -125,27 +107,26 @@ service cloud.firestore {
     // Collection: /portal_config/{configId}
     match /portal_config/{configId} {
       // Public visitors can read the single portal config document ('main')
-      allow get: if isValidId(configId);
+      allow get: if isValidId(configId) && configId == 'main';
       allow list: if false;
 
-      allow create: if isSignedIn()
-        && isValidId(configId)
+      allow create: if isValidId(configId)
+        && configId == 'main'
         && isValidPortalConfig(incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && isAdmin();
+        && hasRegisteredAdmin(incoming().updatedByUsername);
 
-      allow update: if isSignedIn()
-        && isValidId(configId)
+      allow update: if isValidId(configId)
+        && configId == 'main'
         && isValidPortalConfig(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          isAdmin() &&
+          hasRegisteredAdmin(incoming().updatedByUsername) &&
           incoming().diff(existing()).affectedKeys().hasOnly([
             'version',
-            'updatedByUid',
-            'updatedByEmail',
+            'updatedByUsername',
             'institution',
             'contact',
             'theme',
@@ -160,34 +141,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Collection: /admins/{adminId}
-    match /admins/{adminId} {
-      allow get: if isSignedIn()
-        && isValidId(adminId)
-        && (request.auth.uid == adminId || isAdmin());
+    // Collection: /admin_accounts/{accountId}
+    // One-time administrator registration under 'primary'
+    match /admin_accounts/{accountId} {
+      allow get: if isValidId(accountId) && accountId == 'primary';
       allow list: if false;
 
-      allow create: if isSignedIn()
-        && isValidId(adminId)
-        && isValidAdminRole(incoming(), adminId)
+      // allow create only succeeds when /admin_accounts/primary does NOT exist yet
+      allow create: if isValidId(accountId)
+        && accountId == 'primary'
+        && isValidAdminAccount(incoming())
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && isBootstrappedAdmin();
+        && incoming().updatedAt == request.time;
 
-      allow update: if isSignedIn()
-        && isValidId(adminId)
-        && isValidAdminRole(incoming(), adminId)
-        && incoming().uid == existing().uid
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && (
-          isBootstrappedAdmin() &&
-          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt'])
-        );
-
-      allow delete: if isSignedIn()
-        && isValidId(adminId)
-        && isBootstrappedAdmin();
+      // Immutable once registered: cannot be overwritten or deleted
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }

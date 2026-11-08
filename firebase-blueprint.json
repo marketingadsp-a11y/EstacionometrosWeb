@@ -11,17 +11,12 @@
           "minLength": 1,
           "maxLength": 32
         },
-        "updatedByUid": {
+        "updatedByUsername": {
           "type": "string",
-          "description": "Firebase Auth UID of the administrator who last saved the configuration.",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "updatedByEmail": {
-          "type": "string",
-          "description": "Optional display email of the administrator who last saved the configuration.",
-          "maxLength": 256
+          "description": "Username of the administrator who last saved the configuration.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_.\\-@]+$"
         },
         "institution": {
           "type": "object",
@@ -64,7 +59,7 @@
       },
       "required": [
         "version",
-        "updatedByUid",
+        "updatedByUsername",
         "institution",
         "contact",
         "theme",
@@ -76,36 +71,44 @@
         "updatedAt"
       ]
     },
-    "AdminRole": {
-      "title": "AdminRole",
-      "description": "Authorized administrator record keyed by Firebase Auth UID.",
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Single administrator account registered once on first visit to /admin.",
       "type": "object",
       "properties": {
-        "uid": {
+        "username": {
           "type": "string",
-          "description": "Firebase Auth UID matching the document ID.",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+          "description": "Unique administrator username.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_.\\-@]+$"
         },
-        "role": {
+        "passwordHash": {
           "type": "string",
-          "description": "Assigned role (must be 'admin').",
-          "enum": ["admin"],
-          "maxLength": 32
+          "description": "Salted SHA-256 hex digest of the administrator password.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "salt": {
+          "type": "string",
+          "description": "Cryptographic random hex salt used to hash the password.",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$"
         },
         "createdAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Server timestamp of role creation."
+          "description": "Server timestamp of one-time administrator registration."
         },
         "updatedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Server timestamp of last role update."
+          "description": "Server timestamp of registration."
         }
       },
-      "required": ["uid", "role", "createdAt", "updatedAt"]
+      "required": ["username", "passwordHash", "salt", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -113,9 +116,9 @@
       "schema": { "$ref": "#/entities/PortalConfig" },
       "description": "Stores the live CMS state for the OPD Estacionometros Zapotlan portal under document ID 'main'."
     },
-    "/admins/{adminId}": {
-      "schema": { "$ref": "#/entities/AdminRole" },
-      "description": "Stores authorized administrator UIDs allowed to modify the portal configuration."
+    "/admin_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Stores the single administrator account under document ID 'primary', created once on first visit to /admin."
     }
   }
 }

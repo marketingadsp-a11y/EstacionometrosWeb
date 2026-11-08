@@ -49,8 +49,12 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                   <span className="tabular-nums">Ejercicio {doc.year}</span>
                 </>
               )}
-              <span aria-hidden="true">·</span>
-              <span>Formato {doc.format}</span>
+              {doc.format !== 'NUBE' && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Formato {doc.format}</span>
+                </>
+              )}
             </div>
             <h2
               id="doc-modal-title"
@@ -85,7 +89,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
               className="inline-flex items-center gap-1.5 rounded-md bg-emerald-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap shrink-0"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              Abrir {doc.format} Original
+              Abrir
             </a>
             {secondaryFullUrl && (
               <a
@@ -122,12 +126,14 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                       Información Pública Fundamental — Art. 8 LTAIPEJM
                     </dd>
                   </div>
-                  <div className="border-b border-stone-100 pb-2 dark:border-stone-800">
-                    <dt className="text-stone-500 dark:text-stone-400">Formato de Entrega</dt>
-                    <dd className="mt-0.5 font-medium text-stone-900 dark:text-stone-100">
-                      {doc.format} {doc.secondaryFormat ? `/ ${doc.secondaryFormat}` : ''}
-                    </dd>
-                  </div>
+                  {doc.format !== 'NUBE' && (
+                    <div className="border-b border-stone-100 pb-2 dark:border-stone-800">
+                      <dt className="text-stone-500 dark:text-stone-400">Formato de Entrega</dt>
+                      <dd className="mt-0.5 font-medium text-stone-900 dark:text-stone-100">
+                        {doc.format} {doc.secondaryFormat ? `/ ${doc.secondaryFormat}` : ''}
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt className="text-stone-500 dark:text-stone-400">URL Permanente</dt>
                     <dd className="mt-0.5 break-all font-mono text-[11px] text-stone-600 dark:text-stone-300">
@@ -174,7 +180,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                   <Globe className="h-10 w-10 text-emerald-800 dark:text-emerald-400" />
                   <div>
                     <h4 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-                      Repositorio Externo / Nube Gubernamental ({doc.format})
+                      Repositorio Oficial de Documentos
                     </h4>
                     <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
                       Este expediente enlaza directamente a la plataforma oficial de archivos públicos o carpetas compartidas del Sujeto Obligado (gobiernos.info / ciudadguzman.gob.mx).

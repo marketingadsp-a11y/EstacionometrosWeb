@@ -462,3 +462,83 @@ export function getThemeCssVariables(theme: ThemeConfig): Record<string, string>
   };
 }
 
+/**
+ * Merges remote Articulo 8 Fracciones (from an earlier schema version) with the latest
+ * statutory base Fracciones (which include all individual incisos a)-z) and descriptions),
+ * while strictly preserving any user-linked or user-edited documents in every inciso.
+ */
+export function mergeFraccionesPreservingUserDocs(
+  remoteFracciones: Articulo8Fraccion[],
+  baseFracciones: Articulo8Fraccion[]
+): Articulo8Fraccion[] {
+  if (!Array.isArray(remoteFracciones) || remoteFracciones.length === 0) {
+    return baseFracciones;
+  }
+
+  const splitLegacyIncisoIds = new Set(['f5-g', 'f5-j', 'f6-i']);
+
+  return baseFracciones.map((baseFrac) => {
+    const remoteFrac = remoteFracciones.find(
+      (rf) => rf.id === baseFrac.id || rf.roman === baseFrac.roman
+    );
+    if (!remoteFrac || !Array.isArray(remoteFrac.incisos)) {
+      return baseFrac;
+    }
+
+    const baseFracDocUrls = new Set<string>();
+    for (const bInc of baseFrac.incisos) {
+      for (const bDoc of bInc.documents) {
+        if (bDoc.url) baseFracDocUrls.add(bDoc.url.trim());
+      }
+    }
+
+    const mergedIncisos = baseFrac.incisos.map((baseInc) => {
+      const remoteInc = remoteFrac.incisos.find(
+        (ri) =>
+          ri.id === baseInc.id ||
+          ri.letter.trim().toLowerCase() === baseInc.letter.trim().toLowerCase()
+      );
+      if (!remoteInc || !Array.isArray(remoteInc.documents)) {
+        return baseInc;
+      }
+
+      const isSplitLegacy = splitLegacyIncisoIds.has(baseInc.id);
+
+      // Update any base documents if edited by user (for non-split incisos)
+      const updatedBaseDocs = baseInc.documents.map((bDoc) => {
+        if (isSplitLegacy) return bDoc;
+        const remoteMatch = remoteInc.documents.find((rd) => rd.id === bDoc.id);
+        return remoteMatch ? { ...bDoc, ...remoteMatch } : bDoc;
+      });
+
+      const existingIds = new Set(updatedBaseDocs.map((d) => d.id));
+      const existingUrls = new Set(updatedBaseDocs.map((d) => d.url.trim()));
+
+      // Preserve any custom/user-added documents in remoteInc
+      const extraUserDocs = remoteInc.documents.filter((rd) => {
+        if (!rd || !rd.url) return false;
+        if (existingIds.has(rd.id) || existingUrls.has(rd.url.trim())) {
+          return false;
+        }
+        if (isSplitLegacy) {
+          // For legacy bundled incisos (f5-g, f5-j, f6-i), only keep user-created docs
+          // or docs whose URL wasn't already redistributed to another inciso in baseFrac
+          return rd.id.startsWith('doc-') || !baseFracDocUrls.has(rd.url.trim());
+        }
+        return true;
+      });
+
+      return {
+        ...baseInc,
+        documents: [...updatedBaseDocs, ...extraUserDocs],
+      };
+    });
+
+    return {
+      ...baseFrac,
+      incisos: mergedIncisos,
+    };
+  });
+}
+
+
