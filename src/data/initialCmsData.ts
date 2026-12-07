@@ -24,7 +24,7 @@ export const INITIAL_CMS_STATE: CmsState = {
     sujetoObligadoId: '13021',
     entidadId: '14',
     financialStatementsCloudUrl: 'https://gobiernos.info/index.php/s/eVmHG0bCqJnoz6n',
-    gobiernosMxUrl: 'https://gobiernos.mx/',
+    gobiernosMxUrl: 'https://www.facebook.com/GotkZar/',
   },
   contact: {
     address: 'Calle Gral. Ramón Corona Madrigal 32, Cd Guzmán Centro',

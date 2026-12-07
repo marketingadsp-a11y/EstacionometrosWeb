@@ -78,10 +78,17 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.institution && parsed.services && parsed.transparency) {
+          const updatedInstitution =
+            !parsed.institution.gobiernosMxUrl ||
+            parsed.institution.gobiernosMxUrl.replace(/\/+$/, '') === 'https://gobiernos.mx'
+              ? { ...parsed.institution, gobiernosMxUrl: 'https://www.facebook.com/GotkZar/' }
+              : parsed.institution;
+
           if (!parsed.version || parsed.version < INITIAL_CMS_STATE.version) {
             return {
               ...parsed,
               version: INITIAL_CMS_STATE.version,
+              institution: updatedInstitution,
               transparency: {
                 ...parsed.transparency,
                 fracciones: mergeFraccionesPreservingUserDocs(
@@ -91,7 +98,10 @@ export default function App() {
               },
             };
           }
-          return parsed;
+          return {
+            ...parsed,
+            institution: updatedInstitution,
+          };
         }
       }
     } catch {
@@ -133,11 +143,21 @@ export default function App() {
     const unsubscribeFirestore = subscribeToPortalConfig(
       (remoteState, meta) => {
         isApplyingRemoteRef.current = true;
+        const normalizedInstitution =
+          !remoteState.institution?.gobiernosMxUrl ||
+          remoteState.institution.gobiernosMxUrl.replace(/\/+$/, '') === 'https://gobiernos.mx'
+            ? {
+                ...remoteState.institution,
+                gobiernosMxUrl: 'https://www.facebook.com/GotkZar/',
+              }
+            : remoteState.institution;
+
         const upgradedState: CmsState =
           !remoteState.version || remoteState.version < INITIAL_CMS_STATE.version
             ? {
                 ...remoteState,
                 version: INITIAL_CMS_STATE.version,
+                institution: normalizedInstitution,
                 transparency: {
                   ...remoteState.transparency,
                   fracciones: mergeFraccionesPreservingUserDocs(
@@ -146,7 +166,10 @@ export default function App() {
                   ),
                 },
               }
-            : remoteState;
+            : {
+                ...remoteState,
+                institution: normalizedInstitution,
+              };
         setCmsState(upgradedState);
         if (meta) {
           setLastCloudSync(meta);
@@ -623,7 +646,12 @@ export default function App() {
             {/* Bottom Bar: Gobiernos MX & PNT / Obligaciones Official Badges */}
             <div className="mt-12 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row">
               <a
-                href={cmsState.institution.gobiernosMxUrl}
+                href={
+                  !cmsState.institution.gobiernosMxUrl ||
+                  cmsState.institution.gobiernosMxUrl.replace(/\/+$/, '') === 'https://gobiernos.mx'
+                    ? 'https://www.facebook.com/GotkZar/'
+                    : cmsState.institution.gobiernosMxUrl
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center opacity-90 transition-opacity hover:opacity-100"
